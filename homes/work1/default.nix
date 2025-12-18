@@ -5,5 +5,5 @@
     (homeModulesPath + "/bash-to-zsh-override")
   ];
 
-  home.stateVersion = "22.05";
+  home.stateVersion = "25.11";
 }
