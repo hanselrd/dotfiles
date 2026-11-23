@@ -2,7 +2,8 @@
 
 (library
  (name dotfiles)
- (preprocess (pps ppx_deriving.show))
+ (preprocess
+  (pps ppx_deriving.show))
  (libraries
   cmdliner
   dune-build-info

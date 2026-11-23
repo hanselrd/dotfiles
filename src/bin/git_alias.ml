@@ -10,7 +10,7 @@ type git_alias =
 let worktree_directory branch =
   String.map (fun c -> if Char.equal c '/' then '-' else c) branch
 
-let task copts git_alias env =
+let rec task copts git_alias env =
   let process_mgr = Eio.Stdenv.process_mgr env in
   let fs = Eio.Stdenv.fs env in
   let cwd = Eio.Stdenv.cwd env in
@@ -130,7 +130,7 @@ let task copts git_alias env =
       Dotfiles.Shell.run ~copts ~tty:true process_mgr
         [ "git"; "fetch"; "origin"; "--no-auto-gc"; "--prune"; "--refetch" ]
   | Maintenance ->
-      Dotfiles.Shell.run ~copts process_mgr [ "git"; "hydrate" ];
+      task copts Hydrate env;
       Dotfiles.Shell.run ~copts process_mgr [ "git"; "worktree"; "prune" ];
       Dotfiles.Shell.run ~copts process_mgr
         [
