@@ -11,7 +11,8 @@
 
 (authors "Hansel De La Cruz <18725263+hanselrd@users.noreply.github.com>")
 
-(maintainers "Hansel De La Cruz <18725263+hanselrd@users.noreply.github.com>")
+(maintainers
+ "Hansel De La Cruz <18725263+hanselrd@users.noreply.github.com>")
 
 (license LICENSE)
 
@@ -22,7 +23,8 @@
  (synopsis "A short synopsis")
  (description "A longer description")
  (depends
-  (ocaml (>= 5.5.0))
+  (ocaml
+   (>= 5.5.0))
   (alcotest :with-test)
   cmdliner
   dune-build-info

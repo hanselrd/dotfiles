@@ -1,4 +1,4 @@
-{ ... }: {
+{ lib, pkgs, ... }: {
   projectRootFile = "flake.nix";
 
   settings.walk = "filesystem";
@@ -40,6 +40,31 @@
     "*.json"
     "*.jsonc"
   ];
+
+  settings.formatter.dune = {
+    command = pkgs.bash;
+    options = [
+      "-euc"
+      ''
+        for f in "$@"; do
+          formatted=$(${lib.getExe pkgs.dune_3} format-dune-file "$f")
+          [[ "$formatted" == "$(<"$f")" ]] || printf '%s\n' "$formatted" > "$f"
+        done
+      ''
+      "--"
+    ];
+    includes =
+      lib.concatMap
+        (f: [
+          f
+          "*/${f}"
+        ])
+        [
+          "dune"
+          "dune-project"
+          "dune-workspace"
+        ];
+  };
 
   programs.ocamlformat.enable = true;
   settings.formatter.ocamlformat.includes = [
@@ -114,7 +139,10 @@
   settings.formatter.golines.includes = [ "*.go" ];
 
   programs.dockerfmt.enable = true;
-  settings.formatter.dockerfmt.includes = [ "Dockerfile" ];
+  settings.formatter.dockerfmt.includes = lib.concatMap (f: [
+    f
+    "*/${f}"
+  ]) [ "Dockerfile" ];
   settings.formatter.dockerfmt.options = [
     "-i"
     "2"

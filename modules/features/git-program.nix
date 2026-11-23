@@ -20,6 +20,7 @@
             };
             feature.manyFiles = true;
             grep.lineNumber = true;
+            push.autoSetupRemote = true;
             init.defaultBranch = lib.mkForce "master";
             merge.conflictStyle = "zdiff3";
             safe.directory = "*";
