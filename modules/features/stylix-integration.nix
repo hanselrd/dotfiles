@@ -37,7 +37,6 @@ in
                 };
               }
             )
-            (lib.optionalAttrs (module == "home") { targets.wayprompt.enable = false; })
           ];
         }
         (lib.optionalAttrs (module == "home" && osConfig != null) { nixpkgs.overlays = lib.mkForce null; })
