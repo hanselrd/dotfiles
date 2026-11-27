@@ -71,15 +71,15 @@ let[@warning "-8"] main pool env (copts, Some (skip_nix_hashes, skip_git_hashes)
   List.iter Promise.await_exn promises;
   let cmds =
     List.map
-      (fun c -> [ "nh"; "os"; "build"; "."; "-H"; c; "--impure"; "--no-nom" ])
+      (fun c -> [ "nh"; "os"; "build"; "."; "-H"; c; "--impure"; "--no-rom" ])
       (Dotfiles.Nix.supported_nixos_configurations process_mgr)
     @ List.map
         (fun c ->
-          [ "nh"; "darwin"; "build"; "."; "-H"; c; "--impure"; "--no-nom" ])
+          [ "nh"; "darwin"; "build"; "."; "-H"; c; "--impure"; "--no-rom" ])
         (Dotfiles.Nix.supported_darwin_configurations process_mgr)
     @ List.map
         (fun c ->
-          [ "nh"; "home"; "build"; "."; "-c"; c; "--impure"; "--no-nom" ])
+          [ "nh"; "home"; "build"; "."; "-c"; c; "--impure"; "--no-rom" ])
         (Dotfiles.Nix.supported_home_configurations process_mgr)
   in
   let rec loop cmds =
