@@ -10,10 +10,12 @@ type git_alias =
 let worktree_directory branch =
   String.map (fun c -> if Char.equal c '/' then '-' else c) branch
 
+let refspec branch =
+  Printf.sprintf "+refs/heads/%s:refs/remotes/origin/%s" branch branch
+
 let rec task copts git_alias env =
   let process_mgr = Eio.Stdenv.process_mgr env in
   let fs = Eio.Stdenv.fs env in
-  let cwd = Eio.Stdenv.cwd env in
 
   match git_alias with
   | SmartClone { url } ->
@@ -33,40 +35,24 @@ let rec task copts git_alias env =
       if not copts.Dotfiles.Cli.dry_run then
         Eio.Path.save ~create:(`Or_truncate 0o644)
           Eio.Path.(fs / directory / ".git")
-          "gitdir: ./.bare\n";
-      Dotfiles.Shell.run ~copts process_mgr
-        ~is_success:(fun _ -> true)
-        [
-          "git"; "-C"; directory; "config"; "--unset-all"; "remote.origin.fetch";
-        ]
+          "gitdir: ./.bare\n"
   | SmartWorktreeAdd { branch; new_branch } -> (
       match new_branch with
       | None ->
           let directory = worktree_directory branch in
           Dotfiles.Shell.run ~copts process_mgr
-            [
-              "git";
-              "fetch";
-              "origin";
-              Printf.sprintf "%s:refs/remotes/origin/%s" branch branch;
-            ];
-          Dotfiles.Shell.run ~copts process_mgr
-            ~is_success:(fun _ -> true)
-            [ "git"; "branch"; branch; "origin/" ^ branch; "--track" ];
+            [ "git"; "fetch"; "origin"; refspec branch ];
           Dotfiles.Shell.run ~copts process_mgr
             [ "git"; "remote"; "set-branches"; "--add"; "origin"; branch ];
           Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "worktree"; "add"; directory; branch ]
+            [ "git"; "worktree"; "add"; directory; branch ];
+          Dotfiles.Shell.run ~copts process_mgr
+            [ "git"; "branch"; "--set-upstream-to=origin/" ^ branch; branch ]
       | Some new_branch ->
           let directory = worktree_directory new_branch in
           Dotfiles.Shell.run ~copts process_mgr
             ~is_success:(fun _ -> true)
-            [
-              "git";
-              "fetch";
-              "origin";
-              Printf.sprintf "%s:refs/remotes/origin/%s" branch new_branch;
-            ];
+            [ "git"; "fetch"; "origin"; refspec branch ];
           let origin_branch_exists =
             match
               Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.take_all
@@ -88,17 +74,19 @@ let rec task copts git_alias env =
           Dotfiles.Shell.run ~copts process_mgr
             [ "git"; "worktree"; "add"; directory; new_branch ];
           Dotfiles.Shell.run ~copts process_mgr
+            [ "git"; "config"; "branch." ^ new_branch ^ ".remote"; "origin" ];
+          Dotfiles.Shell.run ~copts process_mgr
             [
               "git";
-              "-C";
-              directory;
-              "branch";
-              new_branch;
-              "--set-upstream-to=origin/" ^ new_branch;
+              "config";
+              "branch." ^ new_branch ^ ".merge";
+              "refs/heads/" ^ new_branch;
             ])
   | SmartWorktreeRemove { branch } ->
       let directory = worktree_directory branch in
-      Eio.Path.rmtree Eio.Path.(cwd / directory);
+      Dotfiles.Shell.run ~copts process_mgr
+        ~is_success:(fun _ -> true)
+        [ "git"; "worktree"; "remove"; "--force"; directory ];
       Dotfiles.Shell.run ~copts process_mgr [ "git"; "worktree"; "prune" ];
       Dotfiles.Shell.run ~copts process_mgr
         ~is_success:(fun _ -> true)
@@ -108,18 +96,10 @@ let rec task copts git_alias env =
         [
           "git";
           "config";
-          "--unset";
+          "--unset-all";
+          "--fixed-value";
           "remote.origin.fetch";
-          Printf.sprintf "refs/heads/%s:refs/remotes/origin/%s" branch branch;
-        ];
-      Dotfiles.Shell.run ~copts process_mgr
-        ~is_success:(fun _ -> true)
-        [
-          "git";
-          "config";
-          "--unset";
-          "remote.origin.fetch";
-          Printf.sprintf "+refs/heads/%s:refs/remotes/origin/%s" branch branch;
+          refspec branch;
         ];
       Dotfiles.Shell.run ~copts process_mgr [ "git"; "repack"; "-d"; "-l" ];
       Dotfiles.Shell.run ~copts process_mgr [ "git"; "prune"; "--expire=now" ]
