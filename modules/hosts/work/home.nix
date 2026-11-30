@@ -40,7 +40,7 @@
       self.modules.home.shell-development
     ];
 
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
   };
 
   modules.home.hansel-delacruz-work-work-home = {
@@ -83,7 +83,7 @@
       self.modules.home.shell-development
     ];
 
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
   };
 
   homeConfigurations."${self.lib.users.delacruz-work.username}@work" =
