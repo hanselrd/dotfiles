@@ -38,6 +38,7 @@
       self.modules.home.ripgrep-program
       self.modules.home.ssh-program
       self.modules.home.tmux-program
+      self.modules.home.worktrunk-program
       self.modules.home.zoxide-program
       self.modules.home.zsh-program
 

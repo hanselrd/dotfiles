@@ -11,7 +11,7 @@
     };
 
     amber = {
-      url = "github:amber-lang/amber";
+      url = "git+https://github.com/amber-lang/amber";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "rust-overlay";
     };

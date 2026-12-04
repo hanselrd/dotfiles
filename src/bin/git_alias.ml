@@ -1,108 +1,34 @@
-type git_alias =
-  | SmartClone of { url : string }
-  | SmartWorktreeAdd of { branch : string; new_branch : string option }
-  | SmartWorktreeRemove of { branch : string }
-  | Audit
-  | Hydrate
-  | Maintenance
+type git_alias = BareClone of { url : string } | Audit | Hydrate | Maintenance
 [@@deriving show]
-
-let worktree_directory branch =
-  String.map (fun c -> if Char.equal c '/' then '-' else c) branch
-
-let refspec branch =
-  Printf.sprintf "+refs/heads/%s:refs/remotes/origin/%s" branch branch
 
 let rec task copts git_alias env =
   let process_mgr = Eio.Stdenv.process_mgr env in
-  let fs = Eio.Stdenv.fs env in
 
   match git_alias with
-  | SmartClone { url } ->
+  | BareClone { url } ->
       let directory = Filename.remove_extension (Filename.basename url) in
-      if not copts.Dotfiles.Cli.dry_run then
-        Eio.Path.mkdirs ~exists_ok:true ~perm:0o755 Eio.Path.(fs / directory);
       Dotfiles.Shell.run ~copts process_mgr
         [
           "git";
           "clone";
           "--bare";
-          "--single-branch";
           "--filter=blob:none";
           url;
-          Filename.concat directory ".bare";
+          Filename.concat directory ".git";
         ];
-      if not copts.Dotfiles.Cli.dry_run then
-        Eio.Path.save ~create:(`Or_truncate 0o644)
-          Eio.Path.(fs / directory / ".git")
-          "gitdir: ./.bare\n"
-  | SmartWorktreeAdd { branch; new_branch } -> (
-      match new_branch with
-      | None ->
-          let directory = worktree_directory branch in
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "fetch"; "origin"; refspec branch ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "remote"; "set-branches"; "--add"; "origin"; branch ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "worktree"; "add"; directory; branch ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "branch"; "--set-upstream-to=origin/" ^ branch; branch ]
-      | Some new_branch ->
-          let directory = worktree_directory new_branch in
-          Dotfiles.Shell.run ~copts process_mgr
-            ~is_success:(fun _ -> true)
-            [ "git"; "fetch"; "origin"; refspec branch ];
-          let origin_branch_exists =
-            match
-              Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.take_all
-                ~is_success:(fun _ -> true)
-                [ "git"; "rev-parse"; "--verify"; "origin/" ^ branch ]
-            with
-            | Some output -> not (String.is_empty (String.trim output))
-            | None -> false
-          in
-          Dotfiles.Shell.run ~copts process_mgr
-            [
-              "git";
-              "branch";
-              new_branch;
-              (if origin_branch_exists then "origin/" ^ branch else branch);
-            ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "remote"; "set-branches"; "--add"; "origin"; new_branch ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "worktree"; "add"; directory; new_branch ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [ "git"; "config"; "branch." ^ new_branch ^ ".remote"; "origin" ];
-          Dotfiles.Shell.run ~copts process_mgr
-            [
-              "git";
-              "config";
-              "branch." ^ new_branch ^ ".merge";
-              "refs/heads/" ^ new_branch;
-            ])
-  | SmartWorktreeRemove { branch } ->
-      let directory = worktree_directory branch in
       Dotfiles.Shell.run ~copts process_mgr
-        ~is_success:(fun _ -> true)
-        [ "git"; "worktree"; "remove"; "--force"; directory ];
-      Dotfiles.Shell.run ~copts process_mgr [ "git"; "worktree"; "prune" ];
-      Dotfiles.Shell.run ~copts process_mgr
-        ~is_success:(fun _ -> true)
-        [ "git"; "branch"; "-D"; branch ];
-      Dotfiles.Shell.run ~copts process_mgr
-        ~is_success:(fun _ -> true)
         [
           "git";
+          "-C";
+          directory;
           "config";
-          "--unset-all";
-          "--fixed-value";
           "remote.origin.fetch";
-          refspec branch;
+          "+refs/heads/*:refs/remotes/origin/*";
         ];
-      Dotfiles.Shell.run ~copts process_mgr [ "git"; "repack"; "-d"; "-l" ];
-      Dotfiles.Shell.run ~copts process_mgr [ "git"; "prune"; "--expire=now" ]
+      Dotfiles.Shell.run ~copts process_mgr
+        [ "git"; "-C"; directory; "fetch"; "origin" ];
+      Dotfiles.Shell.run ~copts process_mgr
+        [ "git"; "-C"; directory; "remote"; "set-head"; "origin"; "--auto" ]
   | Audit ->
       Dotfiles.Shell.run ~copts process_mgr
         [ "git"; "count-objects"; "--verbose"; "--human-readable" ]
@@ -133,44 +59,15 @@ let[@warning "-8"] main pool env (copts, Some git_alias) =
 open Cmdliner
 open Cmdliner.Term.Syntax
 
-let smart_clone_cmd _ =
+let bare_clone_cmd _ =
   let url =
     let doc = "Repository URL to clone" in
     Arg.(required & pos 0 (some string) None & info [] ~doc ~docv:"URL")
   in
-  let doc = "Clone repository with smart defaults" in
-  let info = Cmd.info "smart-clone" ~doc in
+  let doc = "Bare clone repository" in
+  let info = Cmd.info "bare-clone" ~doc in
   ( (let+ url in
-     SmartClone { url }),
-    info )
-
-let smart_worktree_add_cmd _ =
-  let branch =
-    let doc = "Branch to add worktree for" in
-    Arg.(required & pos 0 (some string) None & info [] ~doc ~docv:"BRANCH")
-  in
-  let new_branch =
-    let doc = "New branch to create from BRANCH" in
-    Arg.(
-      value
-      & opt (some string) None
-      & info [ "b"; "new-branch" ] ~doc ~docv:"BRANCH")
-  in
-  let doc = "Add worktree, optionally creating a new branch" in
-  let info = Cmd.info "smart-worktree-add" ~doc in
-  ( (let+ branch and+ new_branch in
-     SmartWorktreeAdd { branch; new_branch }),
-    info )
-
-let smart_worktree_remove_cmd _ =
-  let branch =
-    let doc = "Branch to remove worktree for" in
-    Arg.(required & pos 0 (some string) None & info [] ~doc ~docv:"BRANCH")
-  in
-  let doc = "Remove worktree and its branch" in
-  let info = Cmd.info "smart-worktree-remove" ~doc in
-  ( (let+ branch in
-     SmartWorktreeRemove { branch }),
+     BareClone { url }),
     info )
 
 let audit_cmd _ =
@@ -190,14 +87,5 @@ let maintenance_cmd _ =
 
 let () =
   Dotfiles.Application.run "git-alias" ~doc:"Git aliases"
-    ~cmd:
-      (`SubCmds
-         [
-           smart_clone_cmd;
-           smart_worktree_add_cmd;
-           smart_worktree_remove_cmd;
-           audit_cmd;
-           hydrate_cmd;
-           maintenance_cmd;
-         ])
+    ~cmd:(`SubCmds [ bare_clone_cmd; audit_cmd; hydrate_cmd; maintenance_cmd ])
     main
