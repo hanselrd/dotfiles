@@ -12,6 +12,8 @@
         enableZshIntegration = config.programs.zsh.enable;
         claudeCodeIntegration.enable = config.programs.claude-code.enable;
         settings = {
+          skip-commit-generation-prompt = true;
+          skip-shell-integration-prompt = true;
           merge.squash = false;
           worktree-path = "{% if repo_path | basename in ['.git', '.bare'] %}{{ repo_path }}/../{{ branch | sanitize }}{% else %}{{ repo_path }}/../{{ repo }}.{{ branch | sanitize }}{% endif %}";
           aliases = {
@@ -27,6 +29,10 @@
             '';
           };
         };
+      };
+
+      programs.git.settings.worktrunk.hints = {
+        skip-bare-repo-prompt = true;
       };
     };
 }
