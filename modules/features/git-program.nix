@@ -24,6 +24,11 @@
             init.defaultBranch = lib.mkForce "master";
             merge.conflictStyle = "zdiff3";
             safe.directory = "*";
+            # status.showUntrackedFiles = "no";
+            # core = {
+            #   checkStat = "minimal";
+            #   trustctime = false;
+            # };
             filter = {
               secrets = {
                 smudge = lib.getExe' pkgs.coreutils "cat";
@@ -32,10 +37,7 @@
               };
             };
             alias = {
-              sclone = "!${git-alias} smart-clone";
-              swt-add = "!${git-alias} smart-worktree-add";
-              swt-rm = "!${git-alias} smart-worktree-remove";
-
+              bclone = "!${git-alias} bare-clone";
               audit = "!${git-alias} audit";
               hydrate = "!${git-alias} hydrate";
               mnt = "!${git-alias} maintenance";
