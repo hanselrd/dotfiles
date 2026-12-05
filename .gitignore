@@ -1,8 +1,7 @@
 # /secrets/**
-# !/secrets/secrets.nix
+# !/secrets/agenix-rules.nix
 # !/secrets/**/
 # !/secrets/**/*.age
-/secrets/sha256sums.txt
 
 _build
 dist*
