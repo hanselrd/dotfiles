@@ -21,6 +21,7 @@
       self.modules.home.bat-program
       self.modules.home.btop-program
       self.modules.home.claude-code-program
+      self.modules.home.delacruz-gh-program
       self.modules.home.delacruz-git-program
       self.modules.home.delacruz-neovim-program
       self.modules.home.delta-program

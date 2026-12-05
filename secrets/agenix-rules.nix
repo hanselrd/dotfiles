@@ -30,6 +30,7 @@ let
       secrets = [
         "bookmarks.html"
         "claude-code-oauth-token"
+        "gh-token"
         "smb-data-creds"
       ];
       keys = [
