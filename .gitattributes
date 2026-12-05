@@ -3,5 +3,5 @@
 ancestry/** linguist-documentation
 
 secrets/** filter=secrets
-secrets/secrets.nix !filter
+secrets/agenix-rules.nix !filter
 secrets/**/*.age !filter
