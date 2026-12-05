@@ -20,17 +20,15 @@ let rec task copts builtin env =
              alphabet.[Random.int (String.length alphabet)]))
   | DevicePartition { file } ->
       Dotfiles.Nix.Value.String
-        (Option.get
-           (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-              [ "findmnt"; "-no"; "source"; "-T"; file ]))
+        (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
+           [ "findmnt"; "-no"; "source"; "-T"; file ])
   | Device { file } ->
       let[@warning "-8"] (Dotfiles.Nix.Value.String device_partition) =
         task copts (DevicePartition { file }) env
       in
       Dotfiles.Nix.Value.String
-        (Option.get
-           (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-              [ "lsblk"; "-dpno"; "pkname"; device_partition ]))
+        (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
+           [ "lsblk"; "-dpno"; "pkname"; device_partition ])
   | DecryptSecret { identity; secret } ->
       let temp_dir =
         match Sys.getenv_opt "XDG_RUNTIME_DIR" with

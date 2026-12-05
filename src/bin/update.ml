@@ -9,14 +9,10 @@ let[@warning "-8"] main pool env (copts, Some (skip_nix_hashes, skip_git_hashes)
   Switch.run @@ fun sw ->
   let git_grep_output =
     Eio.Executor_pool.submit_exn pool ~weight:1.0 (fun () ->
-        Option.get
-          (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.take_all
-             [
-               "git";
-               "grep";
-               "-nPo";
-               {|version\s*=\s*.*;\s*#\s*github:.*/.*/.*$|};
-             ]))
+        Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.take_all
+          [
+            "git"; "grep"; "-nPo"; {|version\s*=\s*.*;\s*#\s*github:.*/.*/.*$|};
+          ])
   in
   Logs.debug (fun m -> m "git_grep_output= %s" git_grep_output);
 
@@ -38,23 +34,17 @@ let[@warning "-8"] main pool env (copts, Some (skip_nix_hashes, skip_git_hashes)
             m "file= %s line_nr= %d old_rev= %s owner= %s repo= %s branch= %s"
               file line_nr old_rev owner repo branch);
         Eio.Executor_pool.submit_fork ~sw pool ~weight:1.0 (fun () ->
-            Switch.run @@ fun sw ->
-            let pipe_source, pipe_sink = Eio.Process.pipe ~sw process_mgr in
-            let _p1 =
-              Dotfiles.Shell.spawn ~copts ~sw process_mgr
+            let new_rev =
+              Dotfiles.Shell.parse_out ~copts process_mgr
+                Eio.Buf_read.Syntax.(
+                  Eio.Buf_read.take_while (fun c -> c <> '\t' && c <> '\n')
+                  <* Eio.Buf_read.skip_while (fun _ -> true))
                 [
                   "git";
                   "ls-remote";
                   Printf.sprintf "https://github.com/%s/%s.git" owner repo;
                   branch;
                 ]
-                ~stdout:pipe_sink
-            in
-            Eio.Flow.close pipe_sink;
-            let new_rev =
-              Option.get
-                (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-                   [ "awk"; "{print $1}" ] ~stdin:pipe_source)
             in
             let new_rev = Printf.sprintf "%S" new_rev in
             Logs.debug (fun m -> m "new_rev= %s" new_rev);
