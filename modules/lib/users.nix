@@ -5,8 +5,21 @@ let
       username ? "delacruz",
       name ? "Hansel De La Cruz",
       email ? "18725263+hanselrd@users.noreply.github.com",
+      ghToken ? null,
+      ghEnterpriseToken ? null,
+      glabToken ? null,
     }:
-    args // { inherit username name email; };
+    args
+    // {
+      inherit
+        username
+        name
+        email
+        ghToken
+        ghEnterpriseToken
+        glabToken
+        ;
+    };
 in
 {
   lib = rec {
@@ -15,12 +28,28 @@ in
         username = "root";
         name = "root";
       };
-      delacruz = mkUser { };
-      hansel-delacruz = mkUser { username = "hansel.delacruz"; };
-      delacruz-work = mkUser { email = lib.fileContents (self.outPath + "/secrets/work-email"); };
+      delacruz = mkUser {
+        ghToken = lib.fileContents (self.outPath + "/secrets/gh-token");
+        # glabToken = lib.fileContents (self.outPath + "/secrets/glab-token");
+      };
+      hansel-delacruz = mkUser {
+        username = "hansel.delacruz";
+        inherit (delacruz) ghToken ghEnterpriseToken glabToken;
+      };
+      delacruz-work = mkUser {
+        email = lib.fileContents (self.outPath + "/secrets/work-email");
+        # ghToken = lib.fileContents (self.outPath + "/secrets/work-gh-token");
+        # ghEnterpriseToken = lib.fileContents (self.outPath + "/secrets/work-gh-enterprise-token");
+        # glabToken = lib.fileContents (self.outPath + "/secrets/work-glab-token");
+      };
       hansel-delacruz-work = mkUser {
         inherit (hansel-delacruz) username;
-        inherit (delacruz-work) email;
+        inherit (delacruz-work)
+          email
+          ghToken
+          ghEnterpriseToken
+          glabToken
+          ;
       };
     };
 

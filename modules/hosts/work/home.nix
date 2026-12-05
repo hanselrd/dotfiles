@@ -12,11 +12,12 @@
       self.modules.home.en-us-utf-8-locale
       self.modules.home.work-secret
 
-      self.modules.home.ccache-program
       self.modules.home.bash-program
       self.modules.home.bat-program
       self.modules.home.btop-program
+      self.modules.home.ccache-program
       self.modules.home.delacruz-work-git-program
+      self.modules.home.delacruz-work-glab-program
       self.modules.home.delacruz-work-neovim-program
       self.modules.home.delta-program
       self.modules.home.eza-program
@@ -66,6 +67,7 @@
       self.modules.home.fzf-program
       self.modules.home.gdb-program
       self.modules.home.hansel-delacruz-work-git-program
+      self.modules.home.hansel-delacruz-work-glab-program
       self.modules.home.hansel-delacruz-work-neovim-program
       self.modules.home.home-manager-program
       self.modules.home.htop-program
