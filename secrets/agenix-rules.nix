@@ -9,9 +9,9 @@ let
   matrix = [
     {
       secrets = [
-        "modules/features/work/default.nix"
-        "modules/features/work/init.sh"
-        "modules/features/work/init2.sh"
+        "modules/work/default.nix"
+        "modules/work/init.sh"
+        "modules/work/init2.sh"
         "src/bin/dune"
         "src/bin/rts.ml"
         "src/lib/dune"

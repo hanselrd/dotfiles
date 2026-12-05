@@ -5,7 +5,7 @@ let () =
       (Dotfiles.Scripts.Nix_config.main, "scripts/nix-config.sh");
       (Dotfiles.Scripts.Nix_chroot.main, "scripts/nix-chroot.sh");
       (Dotfiles.Scripts.Nix_install.main, "scripts/nix-install.sh")
-      (* (Dotfiles_secrets.Scripts.Work_init.main, "secrets/modules/features/work/init2.sh") *);
+      (* (Dotfiles_secrets.Scripts.Work_init.main, "secrets/modules/work/init2.sh") *);
     ]
   in
   List.iter
