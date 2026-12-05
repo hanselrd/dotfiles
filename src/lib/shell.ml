@@ -34,12 +34,6 @@ let glyph : [ `Stdin | `Stdout | `Stderr ] -> string * Fmt.style = function
   | `Stdout -> ("│", `Faint)
   | `Stderr -> ("!", `Fg `Yellow)
 
-let line_logger ~id ~stream =
-  let glyph, style = glyph stream in
-  fun line ->
-    Slog.debug (fun m ->
-        m "[%d] %a" id (Fmt.styled style Fmt.string) (glyph ^ " " ^ line))
-
 module Lines = struct
   type t = { pending : Buffer.t; max_line : int }
 
@@ -117,6 +111,24 @@ module Tail = struct
             ^ String.concat "\n" (List.map (fun l -> glyph ^ " " ^ l) lines))
 end
 
+type cmd = {
+  id : int;
+  tags : Logs.Tag.set;
+  args : string list;
+  verbose : bool;
+  passthrough : bool;
+  tail : Tail.t option;
+  counter : Mtime_clock.counter;
+}
+
+let line_logger cmd ~stream =
+  let glyph, style = glyph stream in
+  fun line ->
+    Slog.debug (fun m ->
+        m ~tags:cmd.tags "[%d] %a" cmd.id
+          (Fmt.styled style Fmt.string)
+          (glyph ^ " " ^ line))
+
 let tee ?user ?log ?tail () =
   let log =
     Option.map (fun emit -> (emit, Lines.create ~max_line:Limits.line)) log
@@ -141,15 +153,15 @@ let tee ?user ?log ?tail () =
   end in
   Eio.Resource.T ((), Eio.Flow.Pi.sink (module Sink))
 
-let out_sink ~verbose ~stream ~id ?user ?tail () =
+let out_sink cmd ~verbose ~stream ?user ?tail () =
   match (user, verbose, tail) with
   | Some sink, false, None -> (sink :> Eio.Flow.sink_ty Eio.Resource.t)
   | _ ->
-      let log = if verbose then Some (line_logger ~id ~stream) else None in
+      let log = if verbose then Some (line_logger cmd ~stream) else None in
       (tee ?user ?log ?tail () :> Eio.Flow.sink_ty Eio.Resource.t)
 
-let stdin_logger ~id =
-  let emit = line_logger ~id ~stream:`Stdin in
+let stdin_logger cmd =
+  let emit = line_logger cmd ~stream:`Stdin in
   let head = Buffer.create Limits.stdin_bytes in
   let total = ref 0 in
   let finished = ref false in
@@ -183,13 +195,13 @@ let stdin_logger ~id =
   in
   (feed, finish)
 
-let in_source ~verbose ~id user =
+let in_source cmd user =
   match user with
   | None -> (None, ignore)
-  | Some src when not verbose ->
+  | Some src when not cmd.verbose ->
       (Some (src :> Eio.Flow.source_ty Eio.Resource.t), ignore)
   | Some src ->
-      let feed, finish = stdin_logger ~id in
+      let feed, finish = stdin_logger cmd in
       let module Src = struct
         type t = unit
 
@@ -209,9 +221,9 @@ let in_source ~verbose ~id user =
             :> Eio.Flow.source_ty Eio.Resource.t),
         fun () -> finish `Early )
 
-let preview_stdin ~verbose ~id = function
-  | Some src when verbose ->
-      let feed, finish = stdin_logger ~id in
+let preview_stdin cmd = function
+  | Some src when cmd.verbose ->
+      let feed, finish = stdin_logger cmd in
       let buf = Cstruct.create (Limits.stdin_bytes + 1) in
       (match Eio.Flow.single_read src buf with
       | n -> feed (Cstruct.sub buf 0 n)
@@ -227,24 +239,17 @@ let pp_status ppf = function
   | `Exited code -> Fmt.pf ppf "exit %d" code
   | `Signaled _ as status -> Eio.Process.pp_status ppf status
 
-type cmd = {
-  id : int;
-  args : string list;
-  verbose : bool;
-  passthrough : bool;
-  tail : Tail.t option;
-  counter : Mtime_clock.counter;
-}
-
 let start ~dry_run ~verbose ~tty ~keep_tail args =
   let id = fresh_id () in
+  let tags = Log.caller_tags ~skip:[ __FILE__ ] () in
   let passthrough = tty && verbose in
   Slog.info (fun m ->
-      m "[%d] %s %s" id
+      m ~tags "[%d] %s %s" id
         (if dry_run then "~ (dry-run)" else "$")
         (cmd_string args));
   {
     id;
+    tags;
     args;
     verbose;
     passthrough;
@@ -265,14 +270,14 @@ let spawn_child cmd ~sw ~log_stdout ?cwd ?stdin ?stdout ?stderr ?env ?executable
         process_mgr cmd.args,
       ignore )
   else
-    let stdin, stdin_done = in_source ~verbose:cmd.verbose ~id:cmd.id stdin in
+    let stdin, stdin_done = in_source cmd stdin in
     ( Eio.Process.spawn ?cwd ?stdin
         ~stdout:
-          (out_sink
+          (out_sink cmd
              ~verbose:(cmd.verbose && log_stdout)
-             ~stream:`Stdout ~id:cmd.id ?user:stdout ())
+             ~stream:`Stdout ?user:stdout ())
         ~stderr:
-          (out_sink ~verbose:cmd.verbose ~stream:`Stderr ~id:cmd.id ?user:stderr
+          (out_sink cmd ~verbose:cmd.verbose ~stream:`Stderr ?user:stderr
              ?tail:cmd.tail ())
         ?env ?executable ~sw process_mgr cmd.args,
       stdin_done )
@@ -282,12 +287,12 @@ let finish cmd ~is_success ~stdin_done status =
   let elapsed = Mtime_clock.count cmd.counter in
   if succeeded ~is_success status then
     Slog.info (fun m ->
-        m "[%d] %a %a" cmd.id
+        m ~tags:cmd.tags "[%d] %a %a" cmd.id
           (Fmt.styled (`Fg `Green) Fmt.string)
           "✓" Mtime.Span.pp elapsed)
   else (
     Slog.warn (fun m ->
-        m "[%d] %a %a after %a" cmd.id
+        m ~tags:cmd.tags "[%d] %a %a after %a" cmd.id
           (Fmt.styled (`Fg `Red) Fmt.string)
           "✗" pp_status status Mtime.Span.pp elapsed);
     raise
@@ -310,7 +315,7 @@ let spawn ?cwd ?stdin ?stdout ?stderr ?env ?executable ?(tty = false)
   let verbose = is_verbose verbosity in
   let cmd = start ~dry_run ~verbose ~tty ~keep_tail:false args in
   if dry_run then (
-    preview_stdin ~verbose ~id:cmd.id stdin;
+    preview_stdin cmd stdin;
     None)
   else
     Some
@@ -322,7 +327,7 @@ let run ?cwd ?stdin ?stdout ?stderr ?(is_success = Int.equal 0) ?env ?executable
     ?(tty = false) ~copts:{ Cli.dry_run; Cli.verbosity } process_mgr args =
   let verbose = is_verbose verbosity in
   let cmd = start ~dry_run ~verbose ~tty ~keep_tail:true args in
-  if dry_run then preview_stdin ~verbose ~id:cmd.id stdin
+  if dry_run then preview_stdin cmd stdin
   else
     let status, stdin_done =
       Switch.run @@ fun sw ->
