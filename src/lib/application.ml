@@ -26,7 +26,7 @@ let run ?cmd ?doc name f =
 
   Eio_main.run @@ fun env ->
   let stderr = Eio.Stdenv.stderr env in
-  Log.setup stderr;
+  Log.setup ~name stderr;
 
   Switch.run @@ fun sw ->
   let domain_count = Domain.recommended_domain_count () in
