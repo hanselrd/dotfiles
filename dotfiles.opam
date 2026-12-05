@@ -23,6 +23,7 @@ depends: [
   "fmt"
   "genspio"
   "logs"
+  "mtime"
   "ppx_deriving"
   "re"
   "odoc" {with-doc}

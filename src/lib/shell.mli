@@ -1,5 +1,7 @@
 open Eio.Std
 
+val lines : string list Eio.Buf_read.parser
+
 val spawn :
   ?cwd:Eio.Fs.dir_ty Eio.Path.t ->
   ?stdin:_ Eio.Flow.source ->
@@ -40,4 +42,4 @@ val parse_out :
   _ Eio.Process.mgr ->
   'a Eio.Buf_read.parser ->
   string list ->
-  'a option
+  'a

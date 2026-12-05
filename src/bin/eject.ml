@@ -12,23 +12,21 @@ let[@warning "-8"] main pool env (copts, Some (home, output, git_hash)) =
     Printf.ksprintf failwith "%s is not a valid home configuration" home;
 
   let path0 =
-    Option.get
-      (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-         [
-           "nix";
-           "build";
-           "--no-link";
-           "--print-out-paths";
-           Printf.sprintf ".#homeConfigurations.%S.activationPackage" home;
-           "--impure";
-         ])
+    Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
+      [
+        "nix";
+        "build";
+        "--no-link";
+        "--print-out-paths";
+        Printf.sprintf ".#homeConfigurations.%S.activationPackage" home;
+        "--impure";
+      ]
   in
   Logs.debug (fun m -> m "path0= %s" path0);
 
   let path1 =
-    Option.get
-      (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-         [ "readlink"; "-f"; home_dir ^ "/.nix-profile" ])
+    Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
+      [ "readlink"; "-f"; home_dir ^ "/.nix-profile" ]
   in
   Logs.debug (fun m -> m "path1= %s" path1);
 
@@ -40,11 +38,12 @@ let[@warning "-8"] main pool env (copts, Some (home, output, git_hash)) =
   in
 
   let deps =
-    Option.get
-      (Dotfiles.Shell.parse_out ~copts process_mgr
-         (fun buf -> Eio.Buf_read.lines buf |> List.of_seq)
-         [ "nix-store"; "-qR"; path0; path1 ])
+    Dotfiles.Shell.parse_out ~copts process_mgr Dotfiles.Shell.lines
+      [ "nix-store"; "-qR"; path0; path1 ]
   in
+
+  let unlink path = if not copts.dry_run then Eio.Path.unlink path in
+  let rmtree path = if not copts.dry_run then Eio.Path.rmtree path in
 
   Switch.run @@ fun sw ->
   let temp_dir =
@@ -71,7 +70,7 @@ let[@warning "-8"] main pool env (copts, Some (home, output, git_hash)) =
               ];
             Dotfiles.Shell.run ~copts process_mgr
               [ "tar"; "-xf"; temp_dep_tar; "--one-top-level"; "-C"; temp_dir ];
-            Eio.Path.unlink Eio.Path.(fs / temp_dep_tar);
+            unlink Eio.Path.(fs / temp_dep_tar);
             Dotfiles.Shell.run ~copts process_mgr
               [
                 "find";
@@ -94,7 +93,7 @@ let[@warning "-8"] main pool env (copts, Some (home, output, git_hash)) =
                 Printf.sprintf "--transform=s@%s@@" temp_dep;
                 temp_dep ^ output;
               ];
-            Eio.Path.rmtree Eio.Path.(fs / temp_dep);
+            rmtree Eio.Path.(fs / temp_dep);
             Dotfiles.Shell.run ~copts process_mgr
               [ "tar"; "-xPf"; temp_dep_tar ]))
       deps
@@ -113,25 +112,24 @@ let[@warning "-8"] main pool env (copts, Some (home, output, git_hash)) =
       let temp_dep_tar = temp_dep ^ ".tar" in
       Dotfiles.Shell.run ~copts process_mgr
         [ "tar"; "-nAf"; temp_file; temp_dep_tar ];
-      Eio.Path.unlink Eio.Path.(fs / temp_dep_tar))
+      unlink Eio.Path.(fs / temp_dep_tar))
     deps;
 
   Eio.Path.rmtree Eio.Path.(fs / temp_dir);
 
   Dotfiles.Shell.run ~copts process_mgr [ "zstdmt"; "--rm"; temp_file ];
+  if copts.dry_run then Eio.Path.unlink Eio.Path.(fs / temp_file);
 
-  let path0_new =
-    Option.get
-      (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-         [ "sh"; "-c"; Printf.sprintf "echo %S | sed -E %S" path0 sed_string ])
+  let rewrite path =
+    Dotfiles.Shell.parse_out ~copts process_mgr
+      ~stdin:(Eio.Flow.string_source (path ^ "\n"))
+      Eio.Buf_read.line
+      [ "sed"; "-E"; sed_string ]
   in
+  let path0_new = rewrite path0 in
   Logs.debug (fun m -> m "path0_new= %s" path0_new);
 
-  let path1_new =
-    Option.get
-      (Dotfiles.Shell.parse_out ~copts process_mgr Eio.Buf_read.line
-         [ "sh"; "-c"; Printf.sprintf "echo %S | sed -E %S" path1 sed_string ])
-  in
+  let path1_new = rewrite path1 in
   Logs.debug (fun m -> m "path1_new= %s" path1_new);
 
   Dotfiles.Shell.run ~copts process_mgr

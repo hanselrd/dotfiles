@@ -34,23 +34,15 @@ let system process_mgr =
     [ "nix"; "eval"; "--expr"; "builtins.currentSystem"; "--impure"; "--raw" ]
 
 let configurations name process_mgr =
-  Eio.Switch.run @@ fun sw ->
-  let pipe_source, pipe_sink = Eio.Process.pipe ~sw process_mgr in
-  ignore
-    (Eio.Process.spawn ~sw process_mgr
-       [
-         "nix";
-         "eval";
-         Printf.sprintf ".#%sConfigurations" name;
-         "--apply";
-         "x: builtins.attrNames x";
-         "--json";
-       ]
-       ~stdout:pipe_sink);
-  Eio.Flow.close pipe_sink;
-  Eio.Process.parse_out process_mgr
-    (fun buf -> Eio.Buf_read.lines buf |> List.of_seq)
-    [ "jq"; "-r"; ".[]" ] ~stdin:pipe_source
+  Eio.Process.parse_out process_mgr Shell.lines
+    [
+      "nix";
+      "eval";
+      Printf.sprintf ".#%sConfigurations" name;
+      "--apply";
+      {|x: builtins.concatStringsSep "\n" (builtins.attrNames x)|};
+      "--raw";
+    ]
 
 let nixos_configurations process_mgr = configurations "nixos" process_mgr
 let darwin_configurations process_mgr = configurations "darwin" process_mgr

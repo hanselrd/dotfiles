@@ -984,11 +984,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1796300616,
-        "narHash": "sha256-O7ySyjYwwCFj4nfEt7SxS+gdGONzM0a3PFTDBRIoZdk=",
+        "lastModified": 1796430649,
+        "narHash": "sha256-4MZ/a4eZQmyHME/3Pk+Kzm3pFtIfk7/niu+9sY4f3fo=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "ed1a5bc9085db9597d0f6b8c1abce9aa5b3ef6e7",
+        "rev": "fe10c36c90609a24440828faf1c7ccf7ddfb6d5a",
         "type": "github"
       },
       "original": {
