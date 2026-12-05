@@ -1,5 +1,6 @@
 # /secrets/**
 # !/secrets/agenix-rules.nix
+# !/secrets/keys/*.pub
 # !/secrets/**/
 # !/secrets/**/*.age
 

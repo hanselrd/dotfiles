@@ -25,6 +25,15 @@ let
     root=$(git rev-parse --show-toplevel)
     cd "$root/secrets"
 
+    ids=()
+    for k in keys/*.key; do
+      if [ -s "$k" ]; then ids+=(-i "$k"); fi
+    done
+    if [ "''${#ids[@]}" -eq 0 ]; then
+      echo "$cmd: no private keys found in secrets/keys/*.key (empty placeholders are skipped)" >&2
+      exit 1
+    fi
+
     all=(${lib.escapeShellArgs (lib.map (lib.removeSuffix ".age") (lib.attrNames rules))})
     declare -A known=()
     for c in "''${all[@]}"; do known[$c]=1; done
@@ -74,20 +83,13 @@ let
       esac
     }
 
-    declare -A state=() stale=()
-
-    if [ "$mode" = encrypt ]; then
-      while IFS= read -r line; do
-        c=''${line#✗ }
-        stale[''${c%.age}]=1
-      done < <(agenix -c 2>/dev/null | grep '^✗ ' || true)
-    fi
+    declare -A state=()
 
     for c in "''${targets[@]}"; do
       for d in dec age plain; do mkdir -p "$tmp/$d/$(dirname "$c")"; done
       if [ ! -f "$c.age" ]; then
         if [ -s "$c" ]; then state[$c]=new; else state[$c]=absent; fi
-      elif ! agenix -d "$c.age" > "$tmp/dec/$c" 2>/dev/null; then
+      elif ! agenix -d "$c.age" "''${ids[@]}" > "$tmp/dec/$c" 2>/dev/null; then
         state[$c]=nokey
       elif [ ! -s "$c" ]; then
         state[$c]=undecrypted
@@ -103,28 +105,24 @@ let
     todo=()
     changed=0
     for c in "''${targets[@]}"; do
-      case $mode:''${state[$c]}:''${stale[$c]:-0} in
-        encrypt:same:1|encrypt:undecrypted:1)
-          report rekey "$c (recipients changed)"
-          todo+=("$c")
-          ;;
-        *:same:*|*:absent:*) ;;
-        *:nokey:*) report skipped "$c (cannot decrypt)" ;;
-        *:changed:*)
+      case $mode:''${state[$c]} in
+        *:same|*:absent) ;;
+        *:nokey) report skipped "$c (cannot decrypt)" ;;
+        *:changed)
           report changed "$c"
           todo+=("$c")
           changed=1
           ;;
-        decrypt:new:*) report skipped "$c (no .age yet)" ;;
-        *:new:*)
+        decrypt:new) report skipped "$c (no .age yet)" ;;
+        *:new)
           report new "$c"
           todo+=("$c")
           ;;
-        decrypt:undecrypted:*)
+        decrypt:undecrypted)
           report restore "$c"
           todo+=("$c")
           ;;
-        *:undecrypted:*) report skipped "$c (not decrypted)" ;;
+        *:undecrypted) report skipped "$c (not decrypted)" ;;
         *) ;;
       esac
     done
@@ -172,6 +170,48 @@ in
       pkgs = self.legacyPackages.${system};
     in
     {
+      keygen-secrets = self.lib.mkApp (
+        pkgs.writeShellApplication {
+          name = "keygen-secrets";
+          runtimeInputs = with pkgs; [
+            age
+            git
+          ];
+          text = ''
+            if [ "$#" -ne 1 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
+              echo "usage: keygen-secrets <color>" >&2
+              exit 2
+            fi
+            color=$1
+            case $color in
+              *[!a-z0-9-]*|"")
+                echo "keygen-secrets: color must match [a-z0-9-]+: $color" >&2
+                exit 2
+                ;;
+            esac
+
+            root=$(git rev-parse --show-toplevel)
+            mkdir -p "$root/secrets/keys"
+            cd "$root/secrets/keys"
+
+            if [ -e "$color.pub" ] || [ -s "$color.key" ]; then
+              echo "keygen-secrets: $color already exists, refusing to overwrite" >&2
+              exit 1
+            fi
+
+            umask 077
+            age-keygen -pq 2>/dev/null > "$color.key"
+            chmod 600 "$color.key"
+            age-keygen -y "$color.key" > "$color.pub"
+            chmod 644 "$color.pub"
+
+            echo "created secrets/keys/$color.key (private, mode 600)"
+            echo "created secrets/keys/$color.pub"
+            echo "next: add $color to secrets/agenix-rules.nix, then agenix -r"
+          '';
+        }
+      );
+
       diff-secrets = mkSecretsApp pkgs {
         name = "diff-secrets";
         mode = "diff";
@@ -190,7 +230,7 @@ in
           for c in "''${todo[@]}"; do
             src=$c
             if [ ! -s "$c" ]; then src=$tmp/dec/$c; fi
-            agenix -e "$c.age" < "$src"
+            agenix -e "$c.age" "''${ids[@]}" < "$src"
             report encrypted "$c"
           done
         '';
