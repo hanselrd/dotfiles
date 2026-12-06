@@ -1,5 +1,5 @@
 {
-  modules.nixos.openssh-service = { config, ... }: {
+  modules.nixos.service-openssh = { config, ... }: {
     services.openssh = {
       enable = true;
       settings = {

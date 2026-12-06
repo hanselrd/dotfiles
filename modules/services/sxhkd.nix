@@ -1,5 +1,5 @@
 { lib, ... }: {
-  modules.home.sxhkd-service = { pkgs, ... }: {
+  modules.home.service-sxhkd = { pkgs, ... }: {
     services.sxhkd = {
       enable = true;
       keybindings = {

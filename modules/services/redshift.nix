@@ -1,5 +1,5 @@
 {
-  modules.home.redshift-service = {
+  modules.home.service-redshift = {
     services.redshift = {
       enable = true;
       temperature.day = 5500;

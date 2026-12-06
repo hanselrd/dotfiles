@@ -1,5 +1,5 @@
 {
-  modules.home.cpp-development = { pkgs, ... }: {
+  modules.home.development-cpp = { pkgs, ... }: {
     home.packages = with pkgs; [
       bear
       clang-tools

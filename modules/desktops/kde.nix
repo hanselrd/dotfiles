@@ -1,5 +1,5 @@
 {
-  modules.nixos.kde-desktop = {
+  modules.nixos.desktop-kde = {
     services.desktopManager.plasma6.enable = true;
 
     services.displayManager.sddm = {

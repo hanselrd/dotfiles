@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules.home = self.lib.eachUser (user: {
-    glab-program = { pkgs, ... }: {
+    program-glab = { pkgs, ... }: {
       home.packages = with pkgs; [ glab ];
 
       xdg.configFile."glab-cli/config.yml".source = (pkgs.formats.yaml { }).generate "glab-config.yml" {

@@ -1,5 +1,5 @@
 {
-  modules.nixos.nix-ld-program = {
+  modules.nixos.program-nix-ld = {
     programs.nix-ld.enable = true;
   };
 }

@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.claude-code-program =
+  modules.home.program-claude-code =
     { config, pkgs, ... }:
     let
       claude-plugins-official = pkgs.fetchFromGitHub {

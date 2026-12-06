@@ -57,7 +57,7 @@ let
   blank = text "Blank";
 in
 {
-  modules.home.htop-program = { pkgs, ... }: {
+  modules.home.program-htop = { pkgs, ... }: {
     home.packages = with pkgs; [ htop ];
 
     xdg.configFile."htop/htoprc" = {

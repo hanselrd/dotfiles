@@ -1,5 +1,5 @@
 {
-  modules.home.vscode-program = { pkgs, ... }: {
+  modules.home.program-vscode = { pkgs, ... }: {
     programs.vscode = {
       enable = true;
       profiles.default.extensions = with pkgs.vscode-extensions; [

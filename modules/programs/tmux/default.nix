@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.tmux-program = { config, pkgs, ... }: {
+  modules.home.program-tmux = { config, pkgs, ... }: {
     programs.tmux = {
       enable = true;
       clock24 = true;

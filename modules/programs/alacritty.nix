@@ -1,5 +1,5 @@
 {
-  modules.home.alacritty-program = {
+  modules.home.program-alacritty = {
     programs.alacritty = {
       enable = true;
       settings = {

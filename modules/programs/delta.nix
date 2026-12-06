@@ -1,5 +1,5 @@
 {
-  modules.home.delta-program = { config, ... }: {
+  modules.home.program-delta = { config, ... }: {
     programs.delta = {
       enable = true;
       enableGitIntegration = config.programs.git.enable;

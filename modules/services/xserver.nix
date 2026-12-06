@@ -1,5 +1,5 @@
 {
-  modules.nixos.xserver-service = {
+  modules.nixos.service-xserver = {
     services.xserver.enable = true;
   };
 }

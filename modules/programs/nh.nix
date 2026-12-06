@@ -1,5 +1,5 @@
 {
-  modules.home.nh-program = { config, ... }: {
+  modules.home.program-nh = { config, ... }: {
     programs.nh = {
       enable = true;
       flake = "${config.home.homeDirectory}/.dotfiles";

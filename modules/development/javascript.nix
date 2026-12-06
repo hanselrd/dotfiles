@@ -1,5 +1,5 @@
 {
-  modules.home.javascript-development = { pkgs, ... }: {
+  modules.home.development-javascript = { pkgs, ... }: {
     home.packages = with pkgs; [
       bun
       nodejs

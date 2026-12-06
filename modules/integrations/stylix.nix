@@ -11,7 +11,7 @@ let
 in
 {
   modules = self.lib.eachModule (module: {
-    stylix-integration = { osConfig, pkgs, ... }: {
+    integration-stylix = { osConfig, pkgs, ... }: {
       imports = lib.flatten [
         (lib.optional (module == "nixos") stylix.nixosModules.stylix)
         (lib.optional (module == "darwin") stylix.darwinModules.stylix)

@@ -1,5 +1,5 @@
 { lib, ... }: {
-  modules.home.go-development = { config, pkgs, ... }: {
+  modules.home.development-go = { config, pkgs, ... }: {
     programs.go = {
       enable = true;
       env = rec {

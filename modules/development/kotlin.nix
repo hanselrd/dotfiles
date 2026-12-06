@@ -1,5 +1,5 @@
 {
-  modules.home.kotlin-development = { pkgs, ... }: {
+  modules.home.development-kotlin = { pkgs, ... }: {
     home.packages = with pkgs; [
       gradle
       kotlin

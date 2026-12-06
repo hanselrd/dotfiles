@@ -1,6 +1,6 @@
 { self, ... }: {
   modules.nixos = self.lib.eachUser (user: {
-    data-samba-share = { config, pkgs, ... }: {
+    samba-share-data = { config, pkgs, ... }: {
       environment.systemPackages = with pkgs; [ cifs-utils ];
 
       fileSystems."/data" = {

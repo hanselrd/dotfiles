@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.starship-program = { pkgs, ... }: {
+  modules.home.program-starship = { pkgs, ... }: {
     programs.starship = {
       enable = true;
       settings = {

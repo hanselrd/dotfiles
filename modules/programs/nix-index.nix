@@ -1,5 +1,5 @@
 {
-  modules.home.nix-index-program = {
+  modules.home.program-nix-index = {
     programs.nix-index.enable = true;
   };
 }

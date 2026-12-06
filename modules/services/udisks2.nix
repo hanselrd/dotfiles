@@ -1,5 +1,5 @@
 {
-  modules.nixos.udisks2-service = {
+  modules.nixos.service-udisks2 = {
     services.udisks2 = {
       enable = true;
       mountOnMedia = true;

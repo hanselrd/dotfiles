@@ -1,5 +1,5 @@
 {
-  modules.home.flameshot-service = {
+  modules.home.service-flameshot = {
     services.flameshot.enable = true;
   };
 }

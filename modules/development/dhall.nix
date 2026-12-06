@@ -1,5 +1,5 @@
 {
-  modules.home.dhall-development = { pkgs, ... }: {
+  modules.home.development-dhall = { pkgs, ... }: {
     home.packages = with pkgs; [
       dhall
       dhall-bash

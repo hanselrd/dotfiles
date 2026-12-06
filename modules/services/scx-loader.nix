@@ -1,5 +1,5 @@
 {
-  modules.nixos.scx-loader-service = {
+  modules.nixos.service-scx-loader = {
     services.scx-loader = {
       enable = true;
       config = {

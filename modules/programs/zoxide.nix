@@ -1,5 +1,5 @@
 {
-  modules.home.zoxide-program = { config, ... }: {
+  modules.home.program-zoxide = { config, ... }: {
     programs.zoxide = {
       enable = true;
       enableBashIntegration = config.programs.bash.enable;

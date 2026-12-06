@@ -1,5 +1,5 @@
 {
-  modules.home.ccache-program = { pkgs, ... }: {
+  modules.home.program-ccache = { pkgs, ... }: {
     home.packages = with pkgs; [ ccache ];
 
     xdg.configFile."ccache/ccache.conf" = {

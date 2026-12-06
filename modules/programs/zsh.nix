@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules = self.lib.eachModule (module: {
-    zsh-program =
+    program-zsh =
       { config, pkgs, ... }:
       lib.mergeAttrsList [
         {

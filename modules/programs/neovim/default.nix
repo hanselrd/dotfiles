@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules.home = self.lib.eachUser (user: {
-    neovim-program = { config, pkgs, ... }: {
+    program-neovim = { config, pkgs, ... }: {
       programs.neovim = {
         enable = true;
         plugins = with pkgs.vimPlugins; [

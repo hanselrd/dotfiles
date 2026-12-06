@@ -3,7 +3,7 @@ let
   inherit (inputs) disko;
 in
 {
-  modules.nixos.disko-integration = {
+  modules.nixos.integration-disko = {
     imports = [ disko.nixosModules.disko ];
   };
 }

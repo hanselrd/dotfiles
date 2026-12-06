@@ -1,5 +1,5 @@
 { self, ... }: {
-  modules.nixos.grub-boot-loader = {
+  modules.nixos.boot-loader-grub = {
     boot.loader.grub = {
       enable = true;
       # efiSupport = true;

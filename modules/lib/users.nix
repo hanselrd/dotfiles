@@ -52,7 +52,7 @@ in
       f:
       lib.listToAttrs (
         lib.concatMap (
-          tag: lib.mapAttrsToList (name: value: lib.nameValuePair "${tag}-${name}" value) (f users.${tag})
+          tag: lib.mapAttrsToList (name: value: lib.nameValuePair "${name}-${tag}" value) (f users.${tag})
         ) (lib.attrNames users)
       );
   };
@@ -67,11 +67,11 @@ in
         test = { };
       });
       expected = {
-        root-test = { };
-        delacruz-test = { };
-        hansel-delacruz-test = { };
-        delacruz-work-test = { };
-        hansel-delacruz-work-test = { };
+        test-root = { };
+        test-delacruz = { };
+        test-hansel-delacruz = { };
+        test-delacruz-work = { };
+        test-hansel-delacruz-work = { };
       };
     };
     test-eachUser-test0-test1 = {
@@ -80,16 +80,16 @@ in
         test1 = { };
       });
       expected = {
-        root-test0 = { };
-        root-test1 = { };
-        delacruz-test0 = { };
-        delacruz-test1 = { };
-        hansel-delacruz-test0 = { };
-        hansel-delacruz-test1 = { };
-        delacruz-work-test0 = { };
-        delacruz-work-test1 = { };
-        hansel-delacruz-work-test0 = { };
-        hansel-delacruz-work-test1 = { };
+        test0-root = { };
+        test0-delacruz = { };
+        test0-hansel-delacruz = { };
+        test0-delacruz-work = { };
+        test0-hansel-delacruz-work = { };
+        test1-root = { };
+        test1-delacruz = { };
+        test1-hansel-delacruz = { };
+        test1-delacruz-work = { };
+        test1-hansel-delacruz-work = { };
       };
     };
   };

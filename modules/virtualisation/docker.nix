@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules = self.lib.eachModule (module: {
-    docker-virtualisation =
+    virtualisation-docker =
       { pkgs, ... }:
       lib.mergeAttrsList [
         (lib.optionalAttrs (module == "nixos") {

@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.oh-my-posh-program =
+  modules.home.program-oh-my-posh =
     { config, pkgs, ... }:
     let
       poshContext = ''

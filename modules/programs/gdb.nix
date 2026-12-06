@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.gdb-program = { config, pkgs, ... }: {
+  modules.home.program-gdb = { config, pkgs, ... }: {
     home.packages = with pkgs; [ gdb ];
 
     xdg.configFile."gdb/gdbinit" = {

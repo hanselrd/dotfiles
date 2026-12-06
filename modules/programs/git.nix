@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules.home = self.lib.eachUser (user: {
-    git-program =
+    program-git =
       { pkgs, ... }:
       let
         git-alias = lib.getExe' self.packages.${pkgs.stdenv.system}.dotfiles "git-alias";

@@ -1,5 +1,5 @@
 {
-  modules.home.eza-program = { config, ... }: {
+  modules.home.program-eza = { config, ... }: {
     programs.eza = {
       enable = true;
       enableBashIntegration = config.programs.bash.enable;

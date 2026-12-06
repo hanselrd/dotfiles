@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.ssh-program = { config, pkgs, ... }: {
+  modules.home.program-ssh = { config, pkgs, ... }: {
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;

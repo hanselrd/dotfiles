@@ -1,5 +1,5 @@
 {
-  modules.home.ripgrep-program = {
+  modules.home.program-ripgrep = {
     programs.ripgrep = {
       enable = true;
       arguments = [

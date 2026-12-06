@@ -9,7 +9,7 @@ let
 in
 {
   modules = self.lib.eachModule (module: {
-    home-manager-integration = {
+    integration-home-manager = {
       imports = lib.flatten [
         (lib.optional (module == "nixos") home-manager.nixosModules.home-manager)
         (lib.optional (module == "darwin") home-manager.darwinModules.home-manager)

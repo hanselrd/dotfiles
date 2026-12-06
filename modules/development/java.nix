@@ -1,5 +1,5 @@
 {
-  modules.home.java-development = { pkgs, ... }: {
+  modules.home.development-java = { pkgs, ... }: {
     programs.java.enable = true;
 
     home.packages = with pkgs; [

@@ -1,5 +1,5 @@
 {
-  modules.nixos.systemd-boot-boot-loader = { config, ... }: {
+  modules.nixos.boot-loader-systemd-boot = { config, ... }: {
     boot.loader.systemd-boot = {
       enable = true;
       # xbootldrMountPoint = "/boot";

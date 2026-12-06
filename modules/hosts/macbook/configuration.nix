@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.darwin.macbook-host = {
+  modules.darwin.host-macbook = {
     imports = [ ];
 
     # TODO: source from hardware instead
@@ -10,5 +10,5 @@
     system.stateVersion = 7;
   };
 
-  darwinConfigurations.macbook = self.lib.mkDarwinConfiguration self.modules.darwin.macbook-host;
+  darwinConfigurations.macbook = self.lib.mkDarwinConfiguration self.modules.darwin.host-macbook;
 }

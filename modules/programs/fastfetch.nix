@@ -1,5 +1,5 @@
 {
-  modules.home.fastfetch-program = {
+  modules.home.program-fastfetch = {
     programs.fastfetch = {
       enable = true;
       # TODO: settings

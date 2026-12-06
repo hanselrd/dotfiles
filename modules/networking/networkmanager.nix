@@ -1,5 +1,5 @@
 {
-  modules.nixos.networkmanager-networking = {
+  modules.nixos.networking-networkmanager = {
     networking.networkmanager.enable = true;
   };
 }

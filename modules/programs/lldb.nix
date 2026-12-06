@@ -1,5 +1,5 @@
 { self, ... }: {
-  modules.home.lldb-program = { config, pkgs, ... }: {
+  modules.home.program-lldb = { config, pkgs, ... }: {
     home.packages = with pkgs; [ lldb ];
 
     home.file.".lldbinit" = {

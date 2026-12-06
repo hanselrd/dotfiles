@@ -1,5 +1,5 @@
 {
-  modules.home.haskell-development = { pkgs, ... }: {
+  modules.home.development-haskell = { pkgs, ... }: {
     home.packages = with pkgs; [
       (haskellPackages.ghcWithPackages (hpkgs: with hpkgs; [ zlib ]))
       cabal-install

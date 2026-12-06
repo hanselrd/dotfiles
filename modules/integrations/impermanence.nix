@@ -3,7 +3,7 @@ let
   inherit (inputs) impermanence;
 in
 {
-  modules.nixos.impermanence-integration = {
+  modules.nixos.integration-impermanence = {
     imports = [ impermanence.nixosModules.impermanence ];
   };
 }

@@ -111,7 +111,7 @@ in
     module:
     lib.mapAttrs' (
       name: value:
-      lib.nameValuePair "${name}-package" (
+      lib.nameValuePair "package-${name}" (
         { pkgs, ... }:
         lib.mergeAttrsList [
           (lib.optionalAttrs (lib.elem module [

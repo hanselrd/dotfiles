@@ -1,5 +1,5 @@
 { lib, ... }: {
-  modules.home.worktrunk-program =
+  modules.home.program-worktrunk =
     { config, pkgs, ... }:
     let
       git = lib.getExe pkgs.git;

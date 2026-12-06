@@ -1,5 +1,5 @@
 {
-  modules.home.nickel-development = { pkgs, ... }: {
+  modules.home.development-nickel = { pkgs, ... }: {
     home.packages = with pkgs; [
       nickel
       nls

@@ -1,5 +1,5 @@
 {
-  modules.home.home-manager-program = {
+  modules.home.program-home-manager = {
     programs.home-manager.enable = true;
   };
 }

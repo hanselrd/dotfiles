@@ -15,7 +15,7 @@ in
         let
           charset = lib.elemAt (lib.splitString "." locale) 1;
         in
-        lib.nameValuePair "${lib.replaceStrings [ "_" "." ] [ "-" "-" ] (lib.toLower locale)}-locale" (
+        lib.nameValuePair "locale-${lib.replaceStrings [ "_" "." ] [ "-" "-" ] (lib.toLower locale)}" (
           lib.mergeAttrsList [
             (lib.optionalAttrs (module == "nixos") {
               i18n.defaultLocale = locale;

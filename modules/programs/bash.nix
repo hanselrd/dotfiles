@@ -1,5 +1,5 @@
 {
-  modules.home.bash-program = { config, ... }: {
+  modules.home.program-bash = { config, ... }: {
     programs.bash = {
       enable = true;
       profileExtra = ''

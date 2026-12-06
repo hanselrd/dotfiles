@@ -1,5 +1,5 @@
 {
-  modules.home.gleam-development = { pkgs, ... }: {
+  modules.home.development-gleam = { pkgs, ... }: {
     home.packages = with pkgs; [
       erlang
       gleam

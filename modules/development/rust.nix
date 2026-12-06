@@ -1,5 +1,5 @@
 {
-  modules.home.rust-development = { pkgs, ... }: {
+  modules.home.development-rust = { pkgs, ... }: {
     home.packages = with pkgs; [
       # rust-cbindgen
       # wasm-bindgen-cli

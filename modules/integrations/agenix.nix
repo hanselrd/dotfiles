@@ -9,7 +9,7 @@ let
 in
 {
   modules = self.lib.eachModule (module: {
-    agenix-integration = {
+    integration-agenix = {
       imports = lib.flatten [
         (lib.optional (module == "nixos") agenix.nixosModules.default)
         (lib.optional (module == "darwin") agenix.darwinModules.default)

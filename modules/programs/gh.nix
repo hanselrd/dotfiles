@@ -1,6 +1,6 @@
 { self, lib, ... }: {
   modules.home = self.lib.eachUser (user: {
-    gh-program = {
+    program-gh = {
       programs.gh = {
         enable = true;
         settings = {

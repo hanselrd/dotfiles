@@ -1,5 +1,5 @@
 {
-  modules.home.python-development = { pkgs, ... }: {
+  modules.home.development-python = { pkgs, ... }: {
     home.packages = with pkgs; [
       (python3.withPackages (
         ppkgs: with ppkgs; [

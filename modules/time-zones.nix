@@ -11,7 +11,7 @@ in
     lib.listToAttrs (
       lib.map (
         timeZone:
-        lib.nameValuePair "${lib.replaceStrings [ "/" "_" ] [ "-" "-" ] (lib.toLower timeZone)}-time-zone" (
+        lib.nameValuePair "time-zone-${lib.replaceStrings [ "/" "_" ] [ "-" "-" ] (lib.toLower timeZone)}" (
           lib.mergeAttrsList [
             (lib.optionalAttrs (lib.elem module [
               "nixos"

@@ -1,5 +1,5 @@
 {
-  modules.home.ocaml-development = { pkgs, ... }: {
+  modules.home.development-ocaml = { pkgs, ... }: {
     home.packages = with pkgs; [
       dune
       gcc

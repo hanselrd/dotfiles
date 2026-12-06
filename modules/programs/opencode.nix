@@ -1,5 +1,5 @@
 {
-  modules.home.opencode-program = {
+  modules.home.program-opencode = {
     programs.opencode.enable = true;
   };
 }

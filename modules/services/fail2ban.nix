@@ -1,5 +1,5 @@
 {
-  modules.nixos.fail2ban-service = {
+  modules.nixos.service-fail2ban = {
     services.fail2ban.enable = true;
   };
 }

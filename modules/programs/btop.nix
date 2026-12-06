@@ -1,5 +1,5 @@
 { self, lib, ... }: {
-  modules.home.btop-program = {
+  modules.home.program-btop = {
     programs.btop = {
       enable = true;
       settings = {

@@ -1,5 +1,5 @@
 {
-  modules.home.cmake-program = { config, pkgs, ... }: {
+  modules.home.program-cmake = { config, pkgs, ... }: {
     home.packages = with pkgs; [
       cmake
       cmake-format

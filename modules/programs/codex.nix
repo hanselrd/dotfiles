@@ -1,5 +1,5 @@
 {
-  modules.home.codex-program = {
+  modules.home.program-codex = {
     programs.codex.enable = true;
   };
 }

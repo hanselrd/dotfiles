@@ -1,1 +1,1 @@
-{ modules.home.amber-development = { pkgs, ... }: { home.packages = with pkgs; [ amber-lang ]; }; }
+{ modules.home.development-amber = { pkgs, ... }: { home.packages = with pkgs; [ amber-lang ]; }; }
