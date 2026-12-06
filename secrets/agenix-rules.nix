@@ -5,7 +5,7 @@ let
       sufLen = builtins.stringLength suffix;
     in
     if builtins.isPath suffix then
-      throw "removeSuffix: The first argument (${toString suffix}) is a path value, but only strings are supported."
+      throw "removeSuffix: The first argument (${builtins.toString suffix}) is a path value, but only strings are supported."
     else
       str:
       let
