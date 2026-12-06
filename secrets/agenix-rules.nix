@@ -32,7 +32,6 @@ let
     "gh-token" = [ blue ];
     "smb-data-creds" = [ blue ];
 
-    "work-email" = [ yellow ];
     "modules/work/default.nix" = [ yellow ];
     "modules/work/init.sh" = [ yellow ];
     "modules/work/init2.sh" = [ yellow ];
@@ -40,6 +39,8 @@ let
     "src/bin/rts.ml" = [ yellow ];
     "src/lib/dune" = [ yellow ];
     "src/lib/scripts.ml" = [ yellow ];
+    "work-email" = [ yellow ];
+    "work-glab-token" = [ yellow ];
   };
 in
 builtins.listToAttrs (

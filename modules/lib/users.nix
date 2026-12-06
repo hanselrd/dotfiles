@@ -28,19 +28,14 @@ in
         username = "root";
         name = "root";
       };
-      delacruz = mkUser {
-        ghToken = lib.fileContents (self.outPath + "/secrets/gh-token");
-        # glabToken = lib.fileContents (self.outPath + "/secrets/glab-token");
-      };
+      delacruz = mkUser { ghToken = lib.fileContents (self.outPath + "/secrets/gh-token"); };
       hansel-delacruz = mkUser {
         username = "hansel.delacruz";
         inherit (delacruz) ghToken ghEnterpriseToken glabToken;
       };
       delacruz-work = mkUser {
         email = lib.fileContents (self.outPath + "/secrets/work-email");
-        # ghToken = lib.fileContents (self.outPath + "/secrets/work-gh-token");
-        # ghEnterpriseToken = lib.fileContents (self.outPath + "/secrets/work-gh-enterprise-token");
-        # glabToken = lib.fileContents (self.outPath + "/secrets/work-glab-token");
+        glabToken = lib.fileContents (self.outPath + "/secrets/work-glab-token");
       };
       hansel-delacruz-work = mkUser {
         inherit (hansel-delacruz) username;
