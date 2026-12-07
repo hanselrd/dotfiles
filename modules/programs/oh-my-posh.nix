@@ -163,6 +163,9 @@
                     revert_icon = "";
                     merge_icon = "";
                     no_commits_icon = "";
+                    ignore_submodules = {
+                      "*" = "all";
+                    };
                   };
                 }
               ];

@@ -14,13 +14,7 @@ let task copts git_alias env =
   | BareClone { url } ->
       let directory = Filename.remove_extension (Filename.basename url) in
       Dotfiles.Shell.run ~copts process_mgr
-        [
-          "git";
-          "clone";
-          "--bare";
-          url;
-          Filename.concat directory ".git";
-        ];
+        [ "git"; "clone"; "--bare"; url; Filename.concat directory ".git" ];
       Dotfiles.Shell.run ~copts process_mgr
         [
           "git";
