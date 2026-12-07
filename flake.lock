@@ -32,11 +32,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1796396296,
-        "narHash": "sha256-wqpmugcd84KZyEAR0r01s4cx4LzoTq8pk8SL4lFmq9s=",
+        "lastModified": 1796636811,
+        "narHash": "sha256-TjKnakLfY4smkxIVgR2g7KbBc4WoUNh4x4EXUJRCOnw=",
         "ref": "refs/heads/staging",
-        "rev": "28072c96402b07dcba977c3d202ffa54f7318c8d",
-        "revCount": 806,
+        "rev": "61d751f61b266397d9abfe8ffd29a3bf9af45b26",
+        "revCount": 807,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/amber-lang/amber"
@@ -286,11 +286,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531898,
-        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "lastModified": 1796619730,
+        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
         "type": "github"
       },
       "original": {
@@ -558,11 +558,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796122893,
-        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "lastModified": 1796307004,
+        "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
         "type": "github"
       },
       "original": {
@@ -647,11 +647,11 @@
     "opam-repository": {
       "flake": false,
       "locked": {
-        "lastModified": 1796392327,
-        "narHash": "sha256-rBzprD/UPbqQwR20Bj4MoMPiAekKFChSrTrlrkwYT/U=",
+        "lastModified": 1796642238,
+        "narHash": "sha256-lITeHr0AR7ZjKcvoNWBbnqndLV3uIgv5u1MtN+GlNwo=",
         "owner": "ocaml",
         "repo": "opam-repository",
-        "rev": "203928edd43b28ecefe0b9006bae3ca5c628fcfb",
+        "rev": "534aa92272c1bb0896eeabab6852afdcc1b37237",
         "type": "github"
       },
       "original": {
@@ -729,11 +729,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796551691,
-        "narHash": "sha256-6bXEjVZ9ZLtXiCQEyTBYIllCpCq3DokJT1bHLCYoWbw=",
+        "lastModified": 1796642130,
+        "narHash": "sha256-xqmqQpn59SI0rEhMilFce3E66eqO1F4sJ2bLVlA5X0I=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "3634862b2b099c01fad1fad1be7896458f22a279",
+        "rev": "d1fd66043cfadc7c1ab50a42772ca4db7a4aa2c0",
         "type": "github"
       },
       "original": {
