@@ -18,7 +18,6 @@ let task copts git_alias env =
           "git";
           "clone";
           "--bare";
-          "--filter=blob:none";
           url;
           Filename.concat directory ".git";
         ];
