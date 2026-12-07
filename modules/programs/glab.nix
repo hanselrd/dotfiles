@@ -9,9 +9,10 @@
         display_hyperlinks = true;
       };
 
-      home.sessionVariables = lib.optionalAttrs (user.glabToken != null) {
-        GITLAB_TOKEN = user.glabToken;
-      };
+      home.sessionVariables = lib.mergeAttrsList [
+        (lib.optionalAttrs (user.glabHost != null) { GITLAB_HOST = user.glabHost; })
+        (lib.optionalAttrs (user.glabToken != null) { GITLAB_TOKEN = user.glabToken; })
+      ];
     };
   });
 }

@@ -7,6 +7,7 @@ let
       email ? "18725263+hanselrd@users.noreply.github.com",
       ghToken ? null,
       ghEnterpriseToken ? null,
+      glabHost ? null,
       glabToken ? null,
     }:
     args
@@ -17,6 +18,7 @@ let
         email
         ghToken
         ghEnterpriseToken
+        glabHost
         glabToken
         ;
     };
@@ -31,10 +33,16 @@ in
       delacruz = mkUser { ghToken = lib.fileContents (self.outPath + "/secrets/gh-token"); };
       hansel-delacruz = mkUser {
         username = "hansel.delacruz";
-        inherit (delacruz) ghToken ghEnterpriseToken glabToken;
+        inherit (delacruz)
+          ghToken
+          ghEnterpriseToken
+          glabHost
+          glabToken
+          ;
       };
       delacruz-work = mkUser {
         email = lib.fileContents (self.outPath + "/secrets/work-email");
+        glabHost = lib.fileContents (self.outPath + "/secrets/work-glab-host");
         glabToken = lib.fileContents (self.outPath + "/secrets/work-glab-token");
       };
       hansel-delacruz-work = mkUser {
@@ -43,6 +51,7 @@ in
           email
           ghToken
           ghEnterpriseToken
+          glabHost
           glabToken
           ;
       };

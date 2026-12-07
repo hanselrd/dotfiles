@@ -647,11 +647,11 @@
     "opam-repository": {
       "flake": false,
       "locked": {
-        "lastModified": 1796642238,
-        "narHash": "sha256-lITeHr0AR7ZjKcvoNWBbnqndLV3uIgv5u1MtN+GlNwo=",
+        "lastModified": 1796653648,
+        "narHash": "sha256-1yUWWIkWdevtrq/tLvnUAF2TmKmiPZMGMiUov9vYCcs=",
         "owner": "ocaml",
         "repo": "opam-repository",
-        "rev": "534aa92272c1bb0896eeabab6852afdcc1b37237",
+        "rev": "d1e76ee9acd7f5d6b7921c213f7c2c6ba5ef12ef",
         "type": "github"
       },
       "original": {

@@ -40,6 +40,7 @@ let
     "src/lib/dune" = [ yellow ];
     "src/lib/scripts.ml" = [ yellow ];
     "work-email" = [ yellow ];
+    "work-glab-host" = [ yellow ];
     "work-glab-token" = [ yellow ];
   };
 in
