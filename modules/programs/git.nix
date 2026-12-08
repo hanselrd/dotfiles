@@ -3,7 +3,8 @@
     program-git =
       { pkgs, ... }:
       let
-        git-alias = lib.getExe' self.packages.${pkgs.stdenv.system}.dotfiles "git-alias";
+        coreutils = lib.getExe' pkgs.coreutils;
+        git = lib.getExe pkgs.git;
       in
       {
         programs.git = {
@@ -31,16 +32,35 @@
             # };
             filter = {
               secrets = {
-                smudge = lib.getExe' pkgs.coreutils "cat";
-                clean = "${lib.getExe' pkgs.coreutils "printf"} ''";
+                smudge = coreutils "cat";
+                clean = "${coreutils "printf"} ''";
                 required = true;
               };
             };
             alias = {
-              bclone = "!${git-alias} bare-clone";
-              audit = "!${git-alias} audit";
-              hydrate = "!${git-alias} hydrate";
-              mnt = "!${git-alias} maintenance";
+              bclone = ''
+                !f() {
+                  set -e
+                  d=$(${coreutils "basename"} "$1" .git)
+                  ${git} clone --bare "$1" "$d/.git"
+                  ${git} -C "$d" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+                  ${git} -C "$d" fetch origin
+                  ${git} -C "$d" remote set-head origin --auto
+                }; f'';
+              audit = ''
+                !f() {
+                  set -e
+                  ${coreutils "echo"} '== layout =='
+                  ${git} repo info layout.bare layout.shallow object.format references.format
+                  ${coreutils "printf"} '\n== partial clone ==\n'
+                  ${git} config --get-regexp '^remote\..*\.(promisor|partialclonefilter)$' || [ $? -eq 1 ]
+                  ${coreutils "printf"} '\n== worktrees ==\n'
+                  ${git} worktree list
+                  ${coreutils "printf"} '\n== objects ==\n'
+                  ${git} count-objects --verbose --human-readable
+                  ${coreutils "printf"} '\n== structure ==\n'
+                  ${git} repo structure
+                }; f'';
             };
           };
         };
