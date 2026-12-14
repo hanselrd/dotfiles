@@ -35,10 +35,6 @@ let
     "modules/work/default.nix" = [ yellow ];
     "modules/work/init.sh" = [ yellow ];
     "modules/work/init2.sh" = [ yellow ];
-    "src/bin/dune" = [ yellow ];
-    "src/bin/rts.ml" = [ yellow ];
-    "src/lib/dune" = [ yellow ];
-    "src/lib/scripts.ml" = [ yellow ];
     "work-email" = [ yellow ];
     "work-glab-host" = [ yellow ];
     "work-glab-token" = [ yellow ];

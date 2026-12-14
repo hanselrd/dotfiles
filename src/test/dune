@@ -1,4 +1,0 @@
-(test
- (name test_dotfiles)
- (modules test_dotfiles)
- (libraries dotfiles alcotest))
