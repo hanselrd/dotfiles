@@ -128,11 +128,13 @@ require("telescope").setup({
 require("telescope").load_extension("fzf")
 
 -- nvim-lspconfig
-local opts = { noremap = true, silent = true }
-vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, opts)
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
-vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, opts)
+do
+  local opts = { noremap = true, silent = true }
+  vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, opts)
+  vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
+  vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+  vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, opts)
+end
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(event)
     local bufopts = { noremap = true, silent = true, buffer = event.buf }
@@ -158,42 +160,27 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, bufopts)
   end,
 })
-local servers = {
-  basedpyright = {},
-  clangd = {},
-  elixirls = { cmd = { "elixir-ls" } },
-  emmet_ls = {},
-  gleam = {},
-  gopls = {},
-  hls = {},
-  jdtls = {},
-  jsonls = {},
-  kotlin_language_server = {},
-  lua_ls = {
+local servers = vim.json.decode([==[@lspServers@]==])
+local overrides = {
+  amber_lsp = { root_markers = { ".git" } },
+  emmylua_ls = {
     settings = {
-      Lua = {
-        runtime = { version = "LuaJIT" },
-        diagnostics = {
-          globals = { "vim" },
-        },
-        workspace = {
-          library = vim.api.nvim_get_runtime_file("", true),
-        },
-        telemetry = { enable = false },
+      emmylua = {
+        workspace = { library = vim.api.nvim_get_runtime_file("", true) },
       },
     },
   },
-  nickel_ls = {},
-  nil_ls = {},
-  ocamllsp = {},
-  purescriptls = {},
-  rust_analyzer = {},
-  templ = {},
-  ts_ls = {},
-  zls = {},
 }
 for server, opts in pairs(servers) do
-  vim.lsp.config(server, opts)
+  local config = {
+    filetypes = opts.filetypes,
+    init_options = opts.initializationOptions,
+    settings = opts.settings,
+  }
+  if type((vim.lsp.config[server] or {}).cmd) ~= "function" then
+    config.cmd = vim.list_extend({ opts.command }, opts.args or {})
+  end
+  vim.lsp.config(server, vim.tbl_deep_extend("force", config, overrides[server] or {}))
   vim.lsp.enable(server)
 end
 

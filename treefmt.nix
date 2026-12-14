@@ -7,7 +7,6 @@
     "_build/**"
     "ancestry/**"
     "dist*/**"
-    "scripts/**"
   ];
 
   programs.nixfmt.enable = true;

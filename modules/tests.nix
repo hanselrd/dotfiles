@@ -10,7 +10,7 @@ in
         ''
           export HOME="$(realpath .)"
           nix-unit --eval-store "$HOME" \
-            --extra-experimental-features flakes \
+            --extra-experimental-features "flakes pipe-operators" \
             --override-input nixpkgs ${nixpkgs.outPath} \
             --override-input import-tree ${import-tree.outPath} \
             --flake ${self.outPath}#tests

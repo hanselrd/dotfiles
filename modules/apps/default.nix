@@ -5,8 +5,6 @@
       pkgs = self.legacyPackages.${system};
     in
     {
-      builtins = self.lib.mkApp' self.packages.${system}.dotfiles "builtins";
-
       codegen-ocaml = self.lib.mkApp' self.packages.${system}.dotfiles-with-secrets "codegen";
 
       codegen = self.lib.mkApp (

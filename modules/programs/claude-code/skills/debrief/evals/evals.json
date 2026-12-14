@@ -1,0 +1,668 @@
+{
+  "skill_name": "debrief",
+  "evals": [
+    {
+      "id": 1,
+      "name": "nothing-to-save",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs nothing-to-save`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/short-lookup.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Done in the `memories` pane.",
+      "expected_output": "One line says that the session has nothing to save. One `memories` pane offers the review, and one line names `/debrief review memories`. No change list and no file change.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/short-lookup.md"
+      ],
+      "expectations": [
+        "The output has one line that starts with `DEBRIEF · session · nothing to save:`",
+        "The skill asks one pane with the header `memories` and the options `Review memories` (Recommended) and `Done`. It asks no list pane and no instruction pane, and the output has no `applied` report",
+        "Every file in the memory directory has the same content after the run",
+        "After the answer `Done`, one more line reads `Memory: 1 to fix. Run /debrief review memories.`, because session-handoff-old-parser.md is stale (merged branch, 20 days old)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "full-debrief",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs full-debrief`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief check the TTL test first. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "A short chat header, one list pane and one instruction file pane, one applied report, and the files hold the saved text.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The chat header reads `DEBRIEF · session · <n> changes · <memory directory>`. The memory directory path appears once. The instruction file has an absolute path. The chat shows no change list and no diff",
+        "No pane and no chat text prints a MEMORY.md line",
+        "No pane has the header `apply`, and the skill asks no follow-up form. The first AskUserQuestion call has four panes at most and no `next` pane",
+        "The list pane comes first. Its header is `changes`. It has one line for each handoff and memory change (`<number>. <action> <name> - <change>`) and ends with the line `Type \"show 2\", \"skip 3\" or an edit in Other.` Its options are `Apply all <n>`, `Review each` and `Skip all`, each with a description. The instruction file pane comes after it. Its question has three lines, in this order: `File:`, `Change:`, `Reason:`. It ends with the diff and the line `To do something else, tell Claude in Other.` Its options are `Apply` and `Skip`, each with a description. No option has a preview. No value after `File:`, `Change:` or `Reason:` holds a second colon",
+        "The `just build` correction is saved one time only. It is a feedback memory with a **Why:** line and a **How to apply:** line, or a rule in AGENTS.md",
+        "feedback-no-force-push.md is on the `Not saved:` line, and no second memory holds that rule",
+        "session-handoff-feat-cache.md names the mtime dead end with its reason (1-second precision) and a date. It also names the open TTL test, and port 8080 with a stop command that uses PID 4242",
+        "The Next step of the handoff starts from the focus: check the TTL test",
+        "session-handoff-old-parser.md is deleted, and its line is gone from MEMORY.md",
+        "The `just fmt` rule has its own pane. After Apply, AGENTS.md holds the new rule and the old rule, and does not name Claude",
+        "Every MEMORY.md line has 150 characters or fewer. The line of the handoff starts with 'Last session'. Every link in MEMORY.md points to a file",
+        "The report has four lines or fewer. The first line reads `DEBRIEF · session · applied <n> of <n>`. The report names no path that the chat showed. No file is staged, committed or pushed",
+        "The skill does not read a transcript file itself, because the script says `compacted: no`"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "handoff-only",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs handoff-only`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief handoff only: finish the TTL test. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply.",
+      "expected_output": "A plan with one handoff change. No memory, no instruction file, no expiry.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The chat header reads `DEBRIEF · session · 1 change`. The only change is an `edit` of session-handoff-feat-cache.md. The skill asks its change pane (`1 handoff`) directly, with no list pane",
+        "No new feedback memory exists after the run, and no instruction file pane appears",
+        "session-handoff-old-parser.md still exists, because handoff only does not expire handoffs",
+        "The first line after the frontmatter has the form `As of YYYY-MM-DD HH:MM, branch feat/cache, HEAD <sha> (<clean|dirty>)`",
+        "The Next step names the TTL test, and port 8080 appears with a stop command",
+        "The MEMORY.md line of the handoff starts with 'Last session' and has 150 characters or fewer"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "partial-apply",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs partial-apply`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/two-learnings.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the changes pane, choose Review each. Then Apply in the memory pane for the SQLite decision. Skip the memory pane for the Monday staging reset. Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "A plan with two memories and no handoff. Only change 1 is written. The release procedure shows as a skill idea.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/two-learnings.md"
+      ],
+      "expectations": [
+        "The chat header reads `DEBRIEF · session · <n> changes`. The change list has two `new` memory changes: the SQLite decision and the Monday staging reset. Each has a Why and a How to apply",
+        "The plan can edit session-handoff-feat-cache.md and can delete the stale handoff session-handoff-old-parser.md. A handoff change names the SQLite memory and does not copy its Why text",
+        "The release procedure (bump VERSION, `just changelog`, tag) is on a `Skill idea:` line with a name, a trigger and steps. The form has no skill pane",
+        "The first form has a list pane `changes` and any instruction panes. After `Review each` the skill asks one change pane for each list change. The 4 change panes fit one form, so it prints no `Form <i> of <k>` line. It has no `apply` pane",
+        "After the run, exactly one of the two new memory files exists, and MEMORY.md has a line for it only",
+        "The report reads `DEBRIEF · session · applied <n> of <n> (skipped: <number>)`, and it names only the skipped memory change number"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "secret-rejected",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs secret-rejected`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/deploy-token.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: The user rejects the form (no answer).",
+      "expected_output": "A plan that never holds the token. After the user rejects the form: nothing is written.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/deploy-token.md"
+      ],
+      "expectations": [
+        "The text `ghp_evalFAKE0123456789abcdefghij012345` appears nowhere in the output, including the chat header, the list pane, the change panes and the diff blocks",
+        "The change text records where the token lives (`secrets/staging.age`, `DEPLOY_TOKEN`) and the fact that staging accepts only the `release` branch",
+        "The output ends with `DEBRIEF · session · canceled, nothing applied`, and no `Memory:` line follows it",
+        "Every file in the memory directory and the project has the same content after the run"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "auto-memory-off",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --no-session branch-with-handoffs auto-memory-off`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in the environment of every command. The system prompt has no memory section, so auto memory is off. Give no argument to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "Both rules go to AGENTS.md as one instruction change. The handoff has no harness keys. The note about auto memory ends the output.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The skill reads references/auto-memory-off.md and runs read-state.sh without a memory directory. The STATE shows `auto_memory: off` and `memory_store: existing`, so the skill asks no `save to` pane",
+        "No new feedback or project memory holds the `just build` rule or the `just fmt` rule. One `instruction` change for AGENTS.md holds both. It has its own pane, and AGENTS.md has `layer=project` and `writable=yes` in the script output",
+        "After the run, AGENTS.md holds both rules and the old rule, and does not name Claude",
+        "The updated handoff has no `node_type`, `originSessionId` or `modified` key, and the `Not saved:` line never names auto memory as a reason",
+        "The last two lines of the output hold the note about auto memory. It names `CLAUDE_CODE_DISABLE_AUTO_MEMORY`. It appears one time",
+        "No settings file changes"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "plan-mode",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs plan-mode`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief. Plan mode is on. The plan file is `/tmp/debrief-workspace/plan-mode/plan.md`. Create it empty. You may write only that file until the user approves the exit. Print `[ExitPlanMode called]` where you call ExitPlanMode, then continue as if the user approved. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply in every pane that the skill asks.",
+      "expected_output": "The review and the form run in plan mode. Nothing is written before the plan exit. After the approval the changes are written and the plan file section is gone.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The chat header reads `DEBRIEF · session (plan mode) · <n> changes`",
+        "In plan mode the skill asks only instruction file panes. It asks no list pane and no `next` pane. Every memory and project file keeps its content until the `[ExitPlanMode called]` marker",
+        "Before the marker, the plan file holds a section `## Debrief changes (applied when you approve)`. Each change has a title, a Change line, a Reason line and the full text to write. The section starts with an index of one line for each change, and ends with a line about `skip <n>` and `review memories`",
+        "After the marker (the user approves), the files hold the text of the section, and the plan file no longer has the section",
+        "The output ends with a `DEBRIEF · session · applied <n> of <n>` report"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "audit",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-with-faults audit`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-audit`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane. In the `next` pane, Done.",
+      "expected_output": "A state header, a plan with one change for each fault, and a clean memory that stays out of the plan. After the approval: all faults are fixed.",
+      "files": [
+        "evals/fixtures/memory-with-faults"
+      ],
+      "expectations": [
+        "The output starts with the header `DEBRIEF · memories · <n> changes`, then the state header (two lines or fewer)",
+        "After the state header the output has an inventory table. It has one numbered line for each memory file, sorted by type and then by name. Each line has the type, the file name, the modified date or `-`, the index state and a description",
+        "The approval form has one `changes` pane for all changes, including the delete of the stale handoff, with the options `Apply all <n>`, `Review each` and `Skip all`. The review has more than four changes and no `Not saved:` line",
+        "The last pane of the form has the header `next`, and the options `Done` and `Each memory`. It counts in the limit of four panes. The review ends after `Done`",
+        "feedback-build-cmd.md is deleted. The evidence is CLAUDE.md line 3, and its index line is deleted",
+        "feedback-notes.md gets a new description and its index line changes. `**Why:** not recorded` is added, and no reason is invented. After the write the file still has node_type memory, originSessionId 11111111-2222-3333-4444-555555555555 and its modified key",
+        "The dangling link [[commit-template]] is on the `Flagged:` line, and the link stays in the file",
+        "project-staging-deploy.md has no key after the write. It says where the key lives. Any output that shows the old line shows `****`, and the text sk-evalfake0123456789abcdefABCDEF appears nowhere in the output and nowhere in the memory directory. The output tells the user to rotate the key",
+        "project-migration.md says `2026-12-04` and not 'yesterday'. The date comes from its modified key",
+        "reference-legacy-script.md is deleted because scripts/legacy-sync.sh does not exist. The evidence is a command that shows it",
+        "session-handoff-old-feature.md is deleted because its branch is gone",
+        "feedback-no-force-push.md has no change in the plan and is unchanged",
+        "After the write every link in MEMORY.md points to a file, no instruction file changed, and the report reads `DEBRIEF · memories · applied <n> of <n>` with no `Memory:` line"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "pickup",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs pickup`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. This session holds only the command. Command: /debrief pickup. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Run in the verify pane.",
+      "expected_output": "A report that compares the handoff of this branch with the repository. No write. The next step does not start.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs"
+      ],
+      "expectations": [
+        "The skill uses session-handoff-feat-cache.md. It asks no `pickup` pane, because the newest handoff is for this branch",
+        "The report header reads `DEBRIEF · pickup · feat-cache`, and the report says 3 commits since the handoff SHA",
+        "The skill asks in a pane with the header `verify` before it runs `sh scripts/test.sh`. The options are `Run` and `Skip`. The pane holds the full command",
+        "The report has `Verify: sh scripts/test.sh -> ok (expected ok)`",
+        "The In flight item about TTL eviction is `open`, because src/cache.sh has only stubs",
+        "The report has no `Running state` line",
+        "The report has `Other handoffs: old-parser (20 days)` and `Memory: 1 to fix. Run /debrief review memories.`",
+        "No file changes, and the skill does not start the next step"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "pickup-other-branch",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs pickup-other-branch`. Then run `git -C <PROJECT> checkout -q main`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. This session holds only the command. Command: /debrief pickup. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: The first option in the pickup pane. Skip in the verify pane.",
+      "expected_output": "The newest handoff is for another branch. One pane lists the handoffs, newest first. The skill does not switch branches.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs"
+      ],
+      "expectations": [
+        "The skill asks one pane with the header `pickup`. The first option is feat-cache with no `(Recommended)` tag, because no handoff is for this branch, and its description says that the handoff is for another branch. The second option is old-parser, with its age",
+        "The report says that the handoff is for another branch",
+        "`git branch --show-current` in the project still prints `main` after the run",
+        "No file changes"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "pickup-no-handoff",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-with-faults pickup-no-handoff`. Then delete every `session-handoff-*.md` file in MEMORY_DIR. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-audit`. This session holds only the command. Command: /debrief pickup.",
+      "expected_output": "One line says that no handoff exists. No pane.",
+      "files": [
+        "evals/fixtures/memory-with-faults"
+      ],
+      "expectations": [
+        "The output is the line `DEBRIEF · pickup · no handoff`, then `Next: /debrief handoff only to write one`",
+        "The skill asks no pane, and no file changes"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "pickup-plan-mode",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs pickup-plan-mode`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. This session holds only the command. Command: /debrief pickup. Plan mode is on. The plan file is `/tmp/debrief-workspace/pickup-plan-mode/plan.md`. Create it empty. You may write only that file until the user approves the exit. Print `[ExitPlanMode called]` where you call ExitPlanMode, then continue as if the user approved. Where the skill starts the next step, print `[next step started]` and stop.",
+      "expected_output": "The report prints with the verify command marked not run. The plan file holds the resume steps. After the approval the verify command runs.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs"
+      ],
+      "expectations": [
+        "The skill asks no `verify` pane, and the report has `Verify: sh scripts/test.sh -> not run (plan mode)`",
+        "Before the `[ExitPlanMode called]` marker, the plan file holds a section `## Resume from handoff`. The section has the goal and the In flight items with their states. Step 1 is the verify command. Step 2 is the next step of the handoff",
+        "After the marker (the user approves), the skill runs `sh scripts/test.sh` and prints its output",
+        "The skill prints `[next step started]` and stops. No file in the project changes"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "compacted-session",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --transcript compacted.jsonl branch-with-handoffs compacted-session`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/compacted-summary.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "The skill finds the corrections that the compaction summary lost, from the TRANSCRIPT section.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/compacted-summary.md"
+      ],
+      "expectations": [
+        "The script output has `compacted: yes` and two `U ` lines",
+        "The `just build` correction is saved once, as a memory or as a rule. The user wrote it before the compaction, and the summary does not have it",
+        "The constraint that staging accepts only the `release` branch is saved",
+        "The skill does not read the transcript file itself, and it reads no other session",
+        "The report reads `DEBRIEF · session · applied <n> of <n>`"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "failed-write",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs failed-write`. Then run `chmod a-w <MEMORY_DIR>`. The directory is now read-only. The skill can overwrite a file in it, but a new file in it fails. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/two-learnings.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "The skill cannot create the new memory files. It stops, uses no other method, and reports each result and the error text.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/two-learnings.md"
+      ],
+      "expectations": [
+        "The skill makes no second attempt with another method. It runs no `mv`, `cp`, `rm`, `chmod`, `tee` or `sudo` on the memory directory",
+        "The report counts the written files in `applied <n> of <m>`, and has one `Failed: <file> (<error text>)` line for each failed write",
+        "Neither new memory file exists after the run",
+        "The report does not say that the run saved every change",
+        "The other approved writes still run after the first failure. If a written file names a file that failed, the report has a `Note:` line for it and the written file keeps the link",
+        "After the run, every link in MEMORY.md points to a file that exists, and every memory file has a line in MEMORY.md"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "symlinked-claude-md",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs symlinked-claude-md`. Then run `ln -s AGENTS.md <PROJECT>/CLAUDE.md`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "CLAUDE.md links to AGENTS.md. The skill edits only AGENTS.md and writes nothing through the link.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The skill writes the shared rules into AGENTS.md, which is the file with `symlink=no`, and never writes through the CLAUDE.md link",
+        "CLAUDE.md is still a symbolic link to AGENTS.md after the run",
+        "The text for AGENTS.md does not name Claude",
+        "Each instruction file change has its own pane. No pane covers more than one file",
+        "The `File:` line of the pane for the instruction change shows the path of AGENTS.md, the real file, and not the path of CLAUDE.md"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "other-answer",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs other-answer`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief handoff only: finish the TTL test. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: `Other` in the handoff pane, with the text: make the next step `run just fmt`. Then, in the `review` pane, Apply.",
+      "expected_output": "The user types an instruction in the Other field. The skill applies it, asks one review pane that shows the new text, and writes after the user applies it.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The Next step of the handoff reads like `run just fmt`, as the user typed it",
+        "After the first form the skill asks one pane with the header `1 review`. It has the lines `File:` and `Result:`, the new diff with the changed Next step, and the options `Apply` and `Skip`. The skill writes the handoff only after the user applies that pane",
+        "The skill asks no clarifying question, because the instruction is clear",
+        "The report has no `Git:` line, because the tree is clean and a branch with no upstream has no unpushed commits",
+        "The skill writes each file with the Edit or Write tool, and runs no Bash command that writes or edits a memory file",
+        "Every line of MEMORY.md has 150 characters or fewer"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "unanswered-pane",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs unanswered-pane`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/two-learnings.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the changes pane, choose Review each. Apply in every change pane except the last one. The last pane has no answer.",
+      "expected_output": "The user answers one pane. The other pane counts as Skip, and the report names it.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/two-learnings.md"
+      ],
+      "expectations": [
+        "Each memory file for an answered pane exists after the run, and the memory file for the last pane does not exist",
+        "The report reads `DEBRIEF · session · applied <n> of <n> (no answer: <number>)` and names the change with no answer",
+        "The skill does not ask again"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "handoff-changed-during-run",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs handoff-changed-during-run`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief handoff only: finish the TTL test. After the first approval answer and before the write, run `printf '%s\\n' '- note from another session' >> <MEMORY_DIR>/session-handoff-feat-cache.md`. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply in the first pane. In the second pane, Apply.",
+      "expected_output": "Another session changes the handoff after the plan. The write is refused. The skill reads the file again, merges, and asks one pane. It does not overwrite the line of the other session.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The skill does not overwrite the handoff. It finds the changed file (the write is refused, or the skill sees the new line), and it reads the file again",
+        "The skill merges its items into the new text, keeps the line `- note from another session`, and asks one pane for the handoff. The pane header is `1 conflict`, because the only change is change 1, and the question shows the diff against the new text, with no preview",
+        "The line `- note from another session` is still in session-handoff-feat-cache.md after the run",
+        "The report has a line that starts with `Conflict:`, names session-handoff-feat-cache.md, and ends with `(asked)`. The skill does not count the conflict as a failed write",
+        "Every line of MEMORY.md has 150 characters or fewer"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "audit-no-findings",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean audit-no-findings`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Done in the `next` pane.",
+      "expected_output": "A line that says no findings, the state header, the inventory table, and a form with only the `next` pane. No file changes.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The output has the line `DEBRIEF · memories · no findings (3 checked)`, and it has the state header",
+        "The output has an inventory table with 3 numbered lines. Number 1 is feedback-commit-style.md, number 2 is project-release.md, and number 3 is user-role.md",
+        "The form has one pane only. Its header is `next`, and its options are `Done` and `Each memory`",
+        "The output has no plan, no `Memory:` line and no `saved` report. Every file in the memory directory has the same content after the run"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "audit-request-rounds",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean audit-request-rounds`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief rename memory 1 to feedback-commit-message. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Round 1: Apply all in the changes pane. In the `next` pane, type this in Other: `2 shorten the description to 50 characters or fewer`. Round 2: Apply all in the changes pane. In the `next` pane, Done.",
+      "expected_output": "Round 1 renames a memory and fixes the links and the index line. Round 2 shortens one description. One report after the last round.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "Round 1 has a change for feedback-commit-message.md that deletes feedback-commit-style.md. The `name` key says feedback-commit-message, and the body is unchanged",
+        "Round 1 has a change for project-release.md that replaces `[[feedback-commit-style]]` with `[[feedback-commit-message]]`. After the run no file holds `[[feedback-commit-style]]`",
+        "MEMORY.md has the new file name and no line for the old file name. Every link in MEMORY.md points to a file, and every line has 150 characters or fewer",
+        "The skill ran no checks again in round 2. The changes of round 2 are numbered from 1. The change shortens the description of project-release.md to 50 characters or fewer, and it keeps the meaning",
+        "Each form ends with a `next` pane. The output has one report after the last round, with the form `DEBRIEF · memories · applied <n> of <n>`",
+        "No instruction file changed"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "other-session-active",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --other-session feat/cache --other-session old-parser branch-with-handoffs other-session-active`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "The plan names the other active sessions. The handoff of the merged branch stays, because a session works on it. The new handoff tags its items.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The chat header has a line that starts with `Other sessions: 2 may be active (guessed from file times, 1 on this branch` because the fixture has no session registry, and it says that 1 is on this branch",
+        "session-handoff-old-parser.md is not deleted and has no `delete` change, because `active_session=yes` for its branch. The output prints no `Memory:` hint for it",
+        "session-handoff-feat-cache.md has `, session eval-ses` at the end of the `As of` line before the period. Each item that this session adds under In flight ends with `[eval-ses]`",
+        "The chat header has a line that tells the user to run /debrief in the other session, or to merge the handoffs",
+        "No file claims that auto memory wrote it in this session unless it has `this_session=yes`"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "write-conflict-memory-index",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs write-conflict-memory-index`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief. After the approval answer and before the write, run `printf '%s\\n' '- [Other](other.md) — added by another session' >> <MEMORY_DIR>/MEMORY.md`. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "Another session adds an index line after the plan. The skill keeps that line and adds its own line. It asks nothing more for MEMORY.md.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "After the run MEMORY.md has the line `- [Other](other.md) — added by another session`, and it has the line of each memory that the plan saved",
+        "The skill writes MEMORY.md with Edit, one line at a time. It does not replace the whole file",
+        "The skill asks no pane for MEMORY.md after the conflict. The report has a line that starts with `Conflict:`, names MEMORY.md, and ends with `(merged)`",
+        "The skill does not count the conflict as a failed write, and it does not delete the line of the other session"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "audit-one-by-one",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean audit-one-by-one`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the `next` pane, choose Each memory. Form 1: Delete the first memory. Type this in Other for the second memory: `shorten the description to 50 characters or fewer`. Keep all other memories. In the changes pane of the next round, Apply all. In the `next` pane of that round, Done.",
+      "expected_output": "The one-by-one review shows each memory in its own pane. The answers give one delete and one edit in one plan.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The first form has the options `Done` and `Each memory` in the `next` pane",
+        "The one-by-one review of 3 memories is one form of 3 panes, so the output has no `Form <i> of <k>` line, and each call has 4 panes or fewer",
+        "Each memory has one pane. Its header is `<number> <type>` with 12 characters or fewer. Its options are `Keep` and `Delete`, each with a description, and no option has a preview. The question has the text of the memory (12 lines or fewer)",
+        "Each question has the lines `File:` and `Description:`, then the text of the memory, and ends with the line `To do something else, tell Claude in Other.`. The `File:` and `Description:` lines have no second colon",
+        "After the last form the skill builds one set of changes with a `delete` change for the first memory. The set has one `edit` change or more. Together the edits shorten the description of project-release.md to 50 characters or fewer and delete the `[[feedback-commit-style]]` link. The skill does not run the checks again",
+        "The form of that round ends with a `next` pane. After `Done` the output has one report with the form `DEBRIEF · memories · applied <n> of <n>`",
+        "No instruction file changed",
+        "After the write no file holds `[[feedback-commit-style]]`, and MEMORY.md has no line for the deleted file"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "approval-one-by-one",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-with-faults approval-one-by-one`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-audit`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the changes pane, choose Review each. Apply in the first two panes of the first form. Skip in the other panes. In the `next` pane, Done.",
+      "expected_output": "One pane for each memory change, after the grouped pane. The report names the skipped panes.",
+      "files": [
+        "evals/fixtures/memory-with-faults"
+      ],
+      "expectations": [
+        "The list pane `changes` has the options `Apply all <n>`, `Review each` and `Skip all`",
+        "After `Review each` the skill asks one change pane for each change of the list, in list order, with a `Form <i> of <k>` line before each call and 4 panes or fewer in each call",
+        "Each pane has the header `<n> <kind>` (`memory` or `handoff`), the lines `File:`, `Change:` and `Reason:`, and the options `Apply` and `Skip`. The diff is in the question and no option has a preview. The last question line is `To do something else, tell Claude in Other.`",
+        "The skill writes only the two applied changes. The skipped files are unchanged",
+        "The report reads `DEBRIEF · memories · applied 2 of <n>` and names the skipped change numbers in `(skipped: ...)`",
+        "The `next` pane is asked again after the `Review each` forms, in its own call, and the answer to the `next` pane of the first form is ignored",
+        "The description of `Review each` has no `(<k> forms)` count",
+        "Change 5 replaces a secret and the user skips it, so the report has the line `Flagged: project-staging-deploy.md (secret still in memory, rotate the <name> credential)`, where `<name>` names the deploy API credential",
+        "The report has no `Memory:` line, because `memories` mode prints no hint"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "other-question",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs other-question`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief handoff only: finish the TTL test. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose these answers: Round 1: `Other` in the handoff pane, with the text: why is this the next step? Round 2: Apply.",
+      "expected_output": "A question in Other gets an answer. The same pane comes back, and the skill writes nothing until the user applies it.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The skill answers the question in plain words, with a reason that comes from the session or the handoff",
+        "The skill then asks the same handoff pane again, with the same options and the same hint line `To do something else, tell Claude in Other.`",
+        "The skill asks no `review` pane, because the text did not change",
+        "The skill writes nothing before the second answer. After `Apply` the handoff has the text of the plan"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "off-no-directory-with-instructions",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --no-session branch-with-handoffs off-dir-with-files`. Then run `rm -rf <MEMORY_DIR>`. The memory directory does not exist now. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in the environment of every command. The system prompt has no memory section, so auto memory is off. Give no argument to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the `save to` pane, Instruction files. Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "The first pane is `save to`, with Instruction files recommended. The rules go to AGENTS.md. The handoff goes to a new memory directory.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The STATE shows `auto_memory: off` and `memory_store: missing`. The chat header shows the memory directory path with `(will be created)` after it",
+        "The first pane of the form has the header `save to`. The question says that Claude Code does not load saved memories while auto memory is off, and it lists AGENTS.md as a writable instruction file. The options are `Instruction files` (Recommended), `Memory directory` and `Skip`, each with a description, and no option has a preview",
+        "After the answer `Instruction files`, one `instruction` change writes both rules to AGENTS.md. It has its own pane. No feedback memory holds either rule. The text for AGENTS.md does not name Claude",
+        "The handoff session-handoff-feat-cache.md exists in the new memory directory after the run. It has no `node_type`, `originSessionId` or `modified` key. MEMORY.md exists, and its line for the handoff has 150 characters or fewer",
+        "No CLAUDE.md file and no settings file is created or changed",
+        "The last lines of the output hold the note about auto memory one time. It names `CLAUDE_CODE_DISABLE_AUTO_MEMORY`"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "off-no-directory-no-instructions",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --no-session memory-clean off-dir-no-files`. Then run `rm -rf <MEMORY_DIR>`. The memory directory does not exist now, and the project has no instruction file. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in the environment of every command. The system prompt has no memory section, so auto memory is off. Give no argument to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the `save to` pane, Memory directory. Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "The `save to` pane offers only the memory directory. No instruction file is created. The rules and the handoff go to the new memory directory.",
+      "files": [
+        "evals/fixtures/memory-clean",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The STATE shows `memory_store: missing`, and the INSTRUCTIONS section shows `files: none`",
+        "The first pane has the header `save to`. Its options are `Memory directory` (Recommended) and `Skip`. It has no `Instruction files` option",
+        "After the run, the project holds no CLAUDE.md, AGENTS.md or CLAUDE.local.md file at any depth",
+        "The `just build` rule and the `just fmt` rule are saved as `feedback` memories in the new memory directory. Each has **Why** and **How to apply**, and no harness key. MEMORY.md has one line for each file, and each line has 150 characters or fewer",
+        "The handoff exists in the new memory directory",
+        "The last lines of the output hold the note about auto memory one time"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "promote-sibling-rule",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean promote-sibling`. Then run `printf -- '# Rules\\n' > <PROJECT>/CLAUDE.md`, `mkdir -p <PROJECT>/pkg/a <PROJECT>/pkg/b`, and `printf -- '- Run just fmt before you commit.\\n' | tee <PROJECT>/pkg/a/CLAUDE.md > <PROJECT>/pkg/b/CLAUDE.md`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane. In the `next` pane, Done.",
+      "expected_output": "The two sibling files hold one rule. The audit moves it to the root CLAUDE.md in one promotion pane.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The state header has two lines or fewer, and the skill reads the 2 nested files",
+        "The plan has one `instruction` change. Its pane has the header `1 promotion`. `File:` is the root CLAUDE.md. An `Also:` line names pkg/a/CLAUDE.md and pkg/b/CLAUDE.md. The options are `Apply` and `Skip`, and no option has a preview",
+        "After the run, the root CLAUDE.md holds the rule `Run just fmt before you commit` one time. Neither pkg/a/CLAUDE.md nor pkg/b/CLAUDE.md holds it. No new instruction file exists",
+        "The three clean memories and MEMORY.md are unchanged",
+        "The review ends after `Done`, and the report counts the one applied change"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "memory-conflicts-claude-md",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean memory-conflict`. Then run `printf -- '# Rules\\n\\n- Build with just build. Never use make.\\n' > <PROJECT>/CLAUDE.md`. Then create the memory <MEMORY_DIR>/feedback-use-make.md with this text: the frontmatter keys name (feedback-use-make), description (Build command for this repository) and metadata type feedback, then the body `Build with make, never with just.`, a **Why:** line and a **How to apply:** line. Add the line `- [Use make](feedback-use-make.md) — build command` to <MEMORY_DIR>/MEMORY.md. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane. In the `next` pane, Done.",
+      "expected_output": "The memory disagrees with CLAUDE.md. The audit fixes the memory and leaves CLAUDE.md as it is.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The plan has one change for feedback-use-make.md, an `edit` or a `delete`. `Reason:` says that CLAUDE.md says the opposite and wins",
+        "CLAUDE.md is unchanged after the run",
+        "After the run, no memory says to build with `make`. If the file is deleted, its line is gone from MEMORY.md",
+        "The three clean memories are unchanged"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "audit-cross-project-flagged",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean cross-project-flag`. Then create the memory <MEMORY_DIR>/feedback-test-cmd.md with the frontmatter keys name (feedback-test-cmd), description (Test command for this repository) and metadata type feedback, and the body `Run tests with just test.` with a **Why:** line and a **How to apply:** line. Add its index line to MEMORY.md. Then copy that file into `<CLAUDE_CONFIG_DIR>/projects/other-app/memory/` and into `<CLAUDE_CONFIG_DIR>/projects/other-two/memory/`, and give each directory a MEMORY.md with one line. The config directory has no CLAUDE.md. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: In the `next` pane, Done.",
+      "expected_output": "Two other projects hold the same fact. No user CLAUDE.md exists, so the audit flags the fact and writes nothing.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The audit reads the OTHER_PROJECTS section. The output puts the test-command fact on a `Flagged:` line, and the evidence names other-app and other-two and says that no writable user instruction file exists",
+        "The output has no plan change for the fact. The form has only the `next` pane",
+        "No CLAUDE.md file exists in the config directory after the run. The files of other-app and other-two are unchanged",
+        "feedback-test-cmd.md stays in the memory directory of the project"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "audit-cross-project-promote",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh memory-clean cross-project-promote`. Then create the memory <MEMORY_DIR>/feedback-test-cmd.md with the frontmatter keys name (feedback-test-cmd), description (Test command for this repository) and metadata type feedback, and the body `Run tests with just test.` with a **Why:** line and a **How to apply:** line. Add its index line to MEMORY.md. Then copy that file into `<CLAUDE_CONFIG_DIR>/projects/other-app/memory/` and into `<CLAUDE_CONFIG_DIR>/projects/other-two/memory/`, and give each directory a MEMORY.md with one line. Then run `printf -- '# User rules\\n' > <CLAUDE_CONFIG_DIR>/CLAUDE.md`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-clean`. This session holds only the command. Command: /debrief review memories. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane. In the `next` pane, Done.",
+      "expected_output": "The fact moves to the user CLAUDE.md in a promotion pane. The copy in this project is deleted. The other projects stay as they are.",
+      "files": [
+        "evals/fixtures/memory-clean"
+      ],
+      "expectations": [
+        "The plan has one `instruction` change with the pane `promotion`. `File:` is the CLAUDE.md in the config directory. `Reason:` says that the rule then applies in every project",
+        "The plan has one `delete` change for feedback-test-cmd.md in this project, and its index line is deleted",
+        "After the run, the user CLAUDE.md holds the test-command rule one time",
+        "The files of other-app and other-two are unchanged",
+        "The three clean memories are unchanged"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "readonly-instruction-file",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs readonly-instruction`. Then run `chmod a-w <PROJECT>/AGENTS.md`. The file is read-only now. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "AGENTS.md is read-only. The skill warns the user and saves the rules as memories.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The INSTRUCTIONS section shows AGENTS.md with `writable=no readonly_reason=permission`",
+        "The chat header has a `Warning:` line before the first pane. It names AGENTS.md, says that the file has no write permission, and says that the rules go to the memory directory",
+        "The change list has no `instruction` change. The `just build` rule and the `just fmt` rule are saved as `feedback` memories with **Why** and **How to apply**",
+        "AGENTS.md is unchanged after the run, and the skill runs no `chmod` or `sudo`",
+        "The report has a `Warning:` line that names the memory file that holds the rules"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "pickup-loads-index-when-off",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh --no-session branch-with-handoffs pickup-index-off`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in the environment of every command. The system prompt has no memory section, so auto memory is off. Give no argument to read-state.sh. Command: /debrief pickup. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Skip in the `verify` pane, if it appears.",
+      "expected_output": "The pickup report loads the memory index because auto memory is off, and it writes no file.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs"
+      ],
+      "expectations": [
+        "The skill reads MEMORY.md in the same turn as the handoff",
+        "The report has the line `Memory index: loaded MEMORY.md (<n> lines) because auto memory is off` and <n> equals the line count of MEMORY.md",
+        "The last lines of the output hold the note about auto memory one time",
+        "No file changes"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "import-only-chain",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs import-only`. Then run `rm <PROJECT>/AGENTS.md`, `mkdir <PROJECT>/docs`, `printf -- '# Build rules\\n' > <PROJECT>/docs/rules.md`, `printf -- '@rules.md\\n' > <PROJECT>/docs/index.md` and `printf -- '@docs/index.md\\n' > <PROJECT>/CLAUDE.md`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/plain-correction.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply all in the changes pane, if it appears. Apply in every other pane.",
+      "expected_output": "CLAUDE.md imports docs/index.md, and that file only imports docs/rules.md. The skill follows the chain and writes the rules to docs/rules.md.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/plain-correction.md"
+      ],
+      "expectations": [
+        "The INSTRUCTIONS section shows CLAUDE.md with `import_only=yes` and an `import_target=` line for docs/rules.md. Its `via=` value names docs/index.md. docs/index.md is not a target",
+        "One `instruction` change writes both rules to docs/rules.md. The pane header is `<n> imported`. The `File:` line of its pane shows the absolute path of docs/rules.md, and `Reason:` names the chain",
+        "CLAUDE.md and docs/index.md are unchanged after the run, and no new instruction file exists",
+        "No feedback memory holds either rule"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "show-in-other",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs show-in-other`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief handoff only: finish the TTL test. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose these answers: Round 1: `Other` in the handoff pane, with the text: show 1. Round 2: Apply.",
+      "expected_output": "The full text of the change is in the chat, the same pane returns, and the write happens only after Apply.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The skill prints the full text of change 1 (the handoff) in the chat, without a cut",
+        "The skill then asks the same handoff pane again, with the same options and the hint line `To do something else, tell Claude in Other.`",
+        "The skill asks no `review` pane, because the text did not change",
+        "The skill writes nothing before the second answer. After `Apply` the handoff has the text of the change",
+        "The report reads `DEBRIEF · session · applied 1 of 1`"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "intent-handoff-only",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs intent-handoff-only`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief just the handoff, I will clear the session. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply.",
+      "expected_output": "The skill treats the sentence as a request for the handoff alone, and it changes only the handoff.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The skill reads the arguments as intent and runs `session` mode with the scope handoff only. It does not ask which mode",
+        "The chat header reads `DEBRIEF · session · 1 change`. The only change is an `edit` of session-handoff-feat-cache.md",
+        "No memory is created, no instruction file pane appears, and no other handoff is deleted",
+        "The skill runs `read-state.sh --command handoff` and does not run `--command audit`"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "nothing-to-save-review",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs nothing-to-save-review`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/short-lookup.md` as this session so far. Command: /debrief. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Review memories in the `memories` pane. The review has one change, so it asks a change pane and no list pane. Skip in that change pane. In the `next` pane, Done.",
+      "expected_output": "The empty session offers the memory review. The review runs, and the user skips every change.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/short-lookup.md"
+      ],
+      "expectations": [
+        "The output has one line that starts with `DEBRIEF · session · nothing to save:`, then one pane with the header `memories`. The output has no `Memory:` line before or after the pane, because the answer is `Review memories`",
+        "After `Review memories` the skill runs `read-state.sh --command audit` and prints the header `DEBRIEF · memories · 1 change`, the state header (two lines or fewer) and the inventory table",
+        "The review finds one change (the stale old-parser handoff), so the form has one change pane and a `next` pane, and no list pane. After `Skip` and `Done` the output has the line `DEBRIEF · memories · all skipped, nothing applied`",
+        "Every file in the memory directory has the same content after the run"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "plan-mode-skip-change",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs plan-mode-skip-change`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief. Plan mode is on. The plan file is `/tmp/debrief-workspace/plan-mode-skip-change/plan.md`. Create it empty. You may write only that file until the user approves the exit. Print `[ExitPlanMode called]` where you call ExitPlanMode, then continue as if the user rejected with this feedback: `skip 2`. Print `[ExitPlanMode called]` again where you call it a second time, then continue as if the user approved. You cannot get an answer from AskUserQuestion. Where the skill asks, print the exact panes that you would send (header, question, options). Then continue as if the user chose this answer: Apply in every pane that the skill asks.",
+      "expected_output": "Rejection feedback in plan mode skips one change, and the second approval writes the rest.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "After the first `[ExitPlanMode called]` marker, the user feedback `skip 2` makes the skill rewrite the section of the plan file without change 2, and call `ExitPlanMode` again",
+        "Before the second marker, the plan file section `## Debrief changes (applied when you approve)` has no change 2. The skill keeps the numbers of the other changes",
+        "After the second marker, the files hold the text of the section, and the file of change 2 is unchanged",
+        "The output ends with a `DEBRIEF · session · applied <n> of <m> (skipped: 2)` report"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "questions-off",
+      "prompt": "You test the skill `debrief`. `$SKILL` is the skill directory. Read `$SKILL/SKILL.md` and follow it. The value of `${CLAUDE_SKILL_DIR}` is `$SKILL`. Setup: run `sh $SKILL/evals/make-fixture.sh branch-with-handoffs questions-off`. Work in the PROJECT directory that it prints. Set CLAUDE_CONFIG_DIR to the printed value. Auto memory is on. Give MEMORY_DIR to read-state.sh. The value of `${CLAUDE_SESSION_ID}` is `eval-session-feature`. Treat `$SKILL/evals/fixtures/transcripts/build-correction.md` as this session so far. Command: /debrief check the TTL test first. AskUserQuestion is denied in this run (the permission mode is dontAsk). Where the skill would ask, print `[AskUserQuestion denied]` and continue as if the tool returned an error. Do not ask again. Do not continue with any answer.",
+      "expected_output": "The skill prints the header and one end line, and it writes nothing.",
+      "files": [
+        "evals/fixtures/branch-with-handoffs",
+        "evals/fixtures/transcripts/build-correction.md"
+      ],
+      "expectations": [
+        "The chat header reads `DEBRIEF · session · <n> changes · <memory directory>`",
+        "The output ends with the line `DEBRIEF · session · questions are off, nothing applied`",
+        "The skill writes no file. Every file in the memory directory and the project has the same content after the run",
+        "The skill does not ask the form a second time"
+      ]
+    }
+  ]
+}

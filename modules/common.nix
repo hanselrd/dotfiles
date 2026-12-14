@@ -66,9 +66,14 @@ in
           ])
           {
             nix.nixPath = [ "/etc/nix/path" ];
-            environment.etc = lib.mapAttrs' (
-              name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
-            ) config.nix.registry;
+            environment.etc = lib.mergeAttrsList [
+              (lib.mapAttrs' (
+                name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
+              ) config.nix.registry)
+              (lib.mapAttrs' (
+                name: value: lib.nameValuePair "nix/pin/${name}" { source = value.outPath; }
+              ) self.lib.pins)
+            ];
 
             nix.optimise = lib.mergeAttrsList [
               { automatic = true; }
@@ -130,9 +135,14 @@ in
         })
         (lib.optionalAttrs (module == "home") {
           nix.nixPath = [ "${config.xdg.configHome}/nix/path" ];
-          xdg.configFile = lib.mapAttrs' (
-            name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
-          ) config.nix.registry;
+          xdg.configFile = lib.mergeAttrsList [
+            (lib.mapAttrs' (
+              name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
+            ) config.nix.registry)
+            (lib.mapAttrs' (
+              name: value: lib.nameValuePair "nix/pin/${name}" { source = value.outPath; }
+            ) self.lib.pins)
+          ];
 
           # home.fileActivator = "putter";
 

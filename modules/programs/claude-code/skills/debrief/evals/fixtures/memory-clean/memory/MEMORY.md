@@ -1,0 +1,3 @@
+- [User role](user-role.md) — Maintainer of this repository, prefers short answers
+- [Commit style](feedback-commit-style.md) — Write commit messages in the imperative mood, 72 characters or fewer
+- [Release plan](project-release.md) — Release 2.0 ships on 2026-12-20, with a freeze on 2026-12-15

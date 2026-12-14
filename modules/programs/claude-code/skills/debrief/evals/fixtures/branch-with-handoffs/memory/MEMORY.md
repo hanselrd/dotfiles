@@ -1,0 +1,3 @@
+- [No force push](feedback-no-force-push.md) — never force-push to main. Use a new branch and a pull request
+- [Handoff: feat/cache](session-handoff-feat-cache.md) — Last session (branch feat/cache): started TTL eviction. In flight: TTL test
+- [Handoff: old-parser](session-handoff-old-parser.md) — Last session (branch old-parser): rewrote the parser. In flight: none

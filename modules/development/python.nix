@@ -12,6 +12,7 @@
       # poetry
       basedpyright
       pipenv
+      uv
     ];
   };
 }

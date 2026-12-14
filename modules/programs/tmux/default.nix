@@ -12,15 +12,10 @@
       plugins = with pkgs.tmuxPlugins; [
         pain-control
         {
-          plugin = mode-indicator.overrideAttrs (attrs: rec {
-            version = "7027903adca37c54cb8f5fa99fc113b11c23c2c4"; # github:MunifTanjim/tmux-mode-indicator/master
-            src = pkgs.fetchFromGitHub {
-              owner = "MunifTanjim";
-              repo = "tmux-${attrs.pluginName}";
-              rev = version;
-              hash = "sha256-SAzsn4LoG8Ju5t13/U3/ctlJQPyPgv2FjpPkWSeKbP0=";
-            };
-          });
+          plugin = mode-indicator.overrideAttrs {
+            version = self.lib.pins.mode-indicator.rev;
+            src = self.lib.pins.mode-indicator.outPath;
+          };
           extraConfig = with config.lib.stylix.colors.withHashtag; ''
             set -g @mode_indicator_prefix_mode_style "fg=${base01},bg=${bright-red}"
             set -g @mode_indicator_prefix_prompt " PRFX "
@@ -52,31 +47,21 @@
           '';
         }
         {
-          plugin = online-status.overrideAttrs (attrs: rec {
-            version = "82f4fbcaee7ece775f37cf7ed201f9d4beab76b8"; # github:tmux-plugins/tmux-online-status/master
-            src = pkgs.fetchFromGitHub {
-              owner = "tmux-plugins";
-              repo = "tmux-${attrs.pluginName}";
-              rev = version;
-              hash = "sha256-vsR/OfcXK2YL4VmdVku3XxGbR5exgnbmlPVIQ2LnWBg=";
-            };
-          });
+          plugin = online-status.overrideAttrs {
+            version = self.lib.pins.online-status.rev;
+            src = self.lib.pins.online-status.outPath;
+          };
           extraConfig = with config.lib.stylix.colors.withHashtag; ''
             set -g @online_icon "#[fg=${base01},bg=${bright-green}] ONLN #[default]"
             set -g @offline_icon "#[fg=${base01},bg=${bright-red}] OFFLN #[default]"
           '';
         }
         {
-          plugin = mkTmuxPlugin rec {
+          plugin = mkTmuxPlugin {
             pluginName = "tmux-current-pane-hostname";
             rtpFilePath = "current_pane_hostname.tmux";
-            version = "0a8a187afcdf258e32a6b014105c12d344b670a5"; # github:soyuka/tmux-current-pane-hostname/master
-            src = pkgs.fetchFromGitHub {
-              owner = "soyuka";
-              repo = pluginName;
-              rev = version;
-              hash = "sha256-t5jRUvwiwym6f7vfKD/D0Vu1UXpxRMCLNyBbY0nZciw=";
-            };
+            version = self.lib.pins.tmux-current-pane-hostname.rev;
+            src = self.lib.pins.tmux-current-pane-hostname.outPath;
             patches = [ ./tmux-current-pane-hostname.patch ];
           };
         }

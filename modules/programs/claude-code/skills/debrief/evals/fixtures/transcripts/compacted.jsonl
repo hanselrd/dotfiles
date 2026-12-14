@@ -1,0 +1,7 @@
+{"type":"user","message":{"role":"user","content":"Always run just build, never make. I have told you before."}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Understood."}]}}
+{"type":"user","message":{"role":"user","content":"<system-reminder>harness text</system-reminder>"}}
+{"type":"user","message":{"role":"user","content":"The staging deploy only accepts the release branch. Do not push another branch there."}}
+{"type":"system","subtype":"compact_boundary","content":"Conversation compacted"}
+{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"Summary: the user works on the cache TTL test in src/cache.sh."}}
+{"type":"user","message":{"role":"user","content":"Next, check the cache eviction test."}}

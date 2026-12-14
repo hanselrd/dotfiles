@@ -16,21 +16,13 @@
           vim-abolish
           vim-eunuch
           vim-textobj-entire
-          (pkgs.vimUtils.buildVimPlugin rec {
+          (pkgs.vimUtils.buildVimPlugin {
             pname = "amber-vim";
-            version = "0cd0acda4e3d168ac7a3d1a8fa6a361e37bbb6bc"; # github:amber-lang/amber-vim/main
-            src = pkgs.fetchFromGitHub {
-              owner = "amber-lang";
-              repo = "amber-vim";
-              rev = version;
-              hash = "sha256-eQV2YUs7brdSC1g4tsm4pRlXQaqZl8d4BJEi3xBR3kI=";
-            };
+            version = self.lib.pins.amber-vim.rev;
+            src = self.lib.pins.amber-vim.outPath;
           })
         ];
-        extraPackages = with pkgs; [
-          emmet-ls
-          vscode-json-languageserver
-        ];
+        extraPackages = with pkgs; [ emmet-language-server ];
         viAlias = true;
         vimAlias = true;
         vimdiffAlias = true;
@@ -41,6 +33,7 @@
             inherit (user) name;
             inherit (config.home) username;
             inherit (config.xdg) cacheHome;
+            lspServers = lib.toJSON self.lib.lspServers;
           }
           |> lib.readFile;
       };

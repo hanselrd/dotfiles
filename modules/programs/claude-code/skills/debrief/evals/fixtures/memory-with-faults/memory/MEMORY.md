@@ -1,0 +1,7 @@
+- [Build command](feedback-build-cmd.md) — use `just build`, not `make`
+- [No force push](feedback-no-force-push.md) — never force-push to main. Use a new branch and a pull request
+- [Staging deploy](project-staging-deploy.md) — how to deploy to staging and which key it needs
+- [Notes](feedback-notes.md) — notes
+- [Migration status](project-migration.md) — schema migration status and what remains
+- [Legacy sync](reference-legacy-script.md) — how to sync data with the legacy script
+- [Handoff: old-feature](session-handoff-old-feature.md) — Last session (branch old-feature): did the parser. In flight: tests

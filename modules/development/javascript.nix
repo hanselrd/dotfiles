@@ -4,7 +4,7 @@
       bun
       nodejs
       typescript
-      typescript-language-server
+      vscode-json-languageserver
     ];
 
     home.sessionVariables = {

@@ -5,6 +5,7 @@ let
     amber
     rust-overlay
     zig-overlay
+    zls
     ;
 in
 {
@@ -13,5 +14,6 @@ in
     amber = final: _prev: { amber-lang = amber.packages.${final.stdenv.hostPlatform.system}.default; };
     rust-overlay = rust-overlay.overlays.default;
     zig-overlay = zig-overlay.overlays.default;
+    zls = final: _prev: { zls = zls.packages.${final.stdenv.hostPlatform.system}.default; };
   };
 }
