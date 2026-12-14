@@ -83,8 +83,10 @@ fi
 
 case "$type" in
 bindmnt)
+  user=${USER:-}
+  [ -n "$user" ] || user=$(id -un)
   run sudo mkdir -pm 0755 /nix "$dir"
-  run sudo chown "${USER:-$(id -un)}" /nix "$dir"
+  run sudo chown "$user" /nix "$dir"
   run sudo mount --bind "$dir" /nix
   ;;
 nix-user-chroot)

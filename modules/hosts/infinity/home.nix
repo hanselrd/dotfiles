@@ -44,12 +44,12 @@
       self.modules.home.program-zsh
 
       # self.modules.home.development-cpp
-      # self.modules.home.development-go
       # self.modules.home.development-haskell
       # self.modules.home.development-javascript
+      # self.modules.home.development-ocaml
+      self.modules.home.development-go
       self.modules.home.development-java
       self.modules.home.development-nix
-      self.modules.home.development-ocaml
       self.modules.home.development-python
       self.modules.home.development-shell
     ];

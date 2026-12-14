@@ -7,12 +7,14 @@ let
       exit 0
     }
     require() {
+      missing=
       for name; do
-        command -v "$name" > /dev/null 2>&1 || {
-          printf '%s' "$name"
-          exit 127
-        }
+        command -v "$name" > /dev/null 2>&1 || missing="''${missing:+$missing, }$name"
       done
+      [ -z "$missing" ] || {
+        printf '%s' "$missing"
+        exit 127
+      }
     }
     isNumber() {
       command -v jq > /dev/null 2>&1 || fail "Command not found: jq"
