@@ -1,101 +1,156 @@
 { exec, ... }:
 let
-  prelude = ''
-    nix_die() { echo "$1" >&2; exit 1; }
-    nix_escape() {
-      printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/\$/\\$/g'
+  shellHelpers = ''
+    escape() { printf '%s' "$1" | sed 's/[\\"$]/\\&/g'; }
+    fail() {
+      printf 'builtins.throw "%s"' "$(escape "$1")"
+      exit 0
     }
-    nix_matches() { printf '%s' "$1" | grep -Eqx -- "$2"; }
+    require() {
+      for name; do
+        command -v "$name" > /dev/null 2>&1 || {
+          printf '%s' "$name"
+          exit 127
+        }
+      done
+    }
+    isNumber() {
+      command -v jq > /dev/null 2>&1 || fail "Command not found: jq"
+      printf '%s' "$1" | jq -e 'type == "number"' > /dev/null 2>&1
+    }
 
-    nix_int() {
-      nix_matches "$1" '-?[0-9]+' || nix_die "nix_int: not an int: $1"
+    toInt() {
+      case "$1" in *[.eE]*) fail "Output is not an integer: $1" ;; esac
+      isNumber "$1" || fail "Output is not an integer: $1"
       printf '%s' "$1"
     }
-    nix_float() {
-      nix_matches "$1" '-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?' \
-        || nix_die "nix_float: not a float: $1"
-      case "$1" in *.*|*[eE]*) printf '%s' "$1" ;; *) printf '%s.0' "$1" ;; esac
+    toFloat() {
+      isNumber "$1" || fail "Output is not a number: $1"
+      printf '(builtins.fromJSON "%s" + 0.0)' "$1"
     }
-    nix_bool() {
+    toBool() {
       case "$1" in
-        true|false) printf '%s' "$1" ;;
-        *) nix_die "nix_bool: not a bool: $1" ;;
+      true | false) printf '%s' "$1" ;;
+      *) fail "Output is not a boolean: $1" ;;
       esac
     }
-    nix_string() { printf '"%s"' "$(nix_escape "$1")"; }
-    nix_path() {
+    toString() { printf '"%s"' "$(escape "$1")"; }
+    toPath() {
       case "$1" in
-        /*) printf '(/. + "%s")' "$(nix_escape "$1")" ;;
-        *) nix_die "nix_path: not an absolute path: $1" ;;
+      /*) printf '(/. + "%s")' "$(escape "$1")" ;;
+      *) fail "Output is not an absolute path: $1" ;;
       esac
     }
-    nix_null() { printf 'null'; }
-    nix_json() { printf 'builtins.fromJSON "%s"' "$(nix_escape "$1")"; }
+    toNull() { printf 'null'; }
+    toJson() { printf 'builtins.fromJSON "%s"' "$(escape "$1")"; }
   '';
 
-  run =
-    type: script: args:
+  converters = {
+    int = "toInt";
+    float = "toFloat";
+    bool = "toBool";
+    string = "toString";
+    path = "toPath";
+    null = "toNull";
+    json = "toJson";
+  };
+
+  run = builtins.mapAttrs (
+    _: converter: script: args:
     exec (
       [
         "sh"
         "-c"
         ''
           set -eu
-          ${prelude}
+          ${shellHelpers}
           main() {
-          ${script}
+            require sed
+            ${script}
           }
-          out="$(main "$@")"
-          nix_${type} "$out"
+          set +e
+          output=$(
+            set -e
+            main "$@"
+          )
+          status=$?
+          set -e
+          case "$status" in
+          0) ;;
+          127)
+            printf 'builtins.throw "Command not found%s"' "''${output:+: $output}"
+            exit 0
+            ;;
+          *) fail "Script failed with exit status $status" ;;
+          esac
+          ${converter} "$output"
         ''
         "sh"
       ]
       ++ builtins.map builtins.toString args
+    )
+  ) converters;
+
+  isAbsolute = p: builtins.isPath p || builtins.isString p && builtins.substring 0 1 p == "/";
+
+  checkSecretArgs =
+    name: identity: secret:
+    (isAbsolute identity || builtins.throw "${name}: identity must be an absolute path")
+    && (
+      builtins.isPath secret
+      || builtins.throw "${name}: give the secret as a Nix path, not a string, to keep evaluation pure"
     );
-
-  as = builtins.listToAttrs (
-    builtins.map
-      (type: {
-        name = type;
-        value = run type;
-      })
-      [
-        "int"
-        "float"
-        "bool"
-        "string"
-        "path"
-        "null"
-        "json"
-      ]
-  );
-
-  assertMsg = pred: msg: pred || builtins.throw msg;
 in
 {
   getRandomString =
     length:
-    as.string ''
-      LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c "$1"
+    assert
+      builtins.isInt length && length > 0
+      || builtins.throw "getRandomString: length must be a positive integer";
+    run.string ''
+      LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c "$1"
     '' [ length ];
 
-  getDevicePartition = file: as.string ''findmnt -no source -T "$1"'' [ file ];
+  getDevicePartition =
+    file:
+    assert isAbsolute file || builtins.throw "getDevicePartition: file must be an absolute path";
+    run.string ''
+      require findmnt
+      findmnt -nvo source -T "$1"
+    '' [ file ];
 
   getDevice =
     file:
-    as.string ''
-      lsblk -dpno pkname "$(findmnt -no source -T "$1")"
+    assert isAbsolute file || builtins.throw "getDevice: file must be an absolute path";
+    run.string ''
+      require findmnt lsblk
+      partition=$(findmnt -nvo source -T "$1")
+      lsblk -dpno pkname "$partition"
     '' [ file ];
+
+  decryptSecretContents =
+    identity: secret:
+    assert checkSecretArgs "decryptSecretContents" identity secret;
+    run.string
+      ''
+        require age
+        age -d -i "$1" "$2"
+      ''
+      [
+        identity
+        secret
+      ];
 
   decryptSecret =
     identity: secret:
-    assert assertMsg (builtins.isPath secret)
-      "The file to decrypt must be given as a path to prevent impurity";
-    as.path
+    assert checkSecretArgs "decryptSecret" identity secret;
+    run.path
       ''
-        out="$(mktemp -p "''${XDG_RUNTIME_DIR:-/tmp}" decrypt-secret.XXXXXX)"
-        age -d -i "$1" -o "$out" "$2"
-        printf '%s' "$out"
+        require age
+        umask 077
+        dir=$(mktemp -d "''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}/decrypt-secret.XXXXXX")
+        age -d -i "$1" -o "$dir/secret" "$2"
+        printf '%s' "$dir/secret"
       ''
       [
         identity
