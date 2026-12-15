@@ -1,5 +1,5 @@
 # Print the type and the description of each memory file of the other projects.
-# The shell gives the files as arguments. Load frontmatter.awk before this file.
+# The shell gives the files as arguments. Load frontmatter-value.awk before this file.
 # Output: one line for each file, "project|file|type|description", with the description cut at 100 characters.
 # A file path ends in "<project>/memory/<file>".
 

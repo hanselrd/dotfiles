@@ -66,7 +66,7 @@ list_file_ages() { # MAX, MODE, file... -> one line for each recent file
   al_now=${ages_now_text:-$(date '+%Y-%m-%d %H:%M')}
   # shellcheck disable=SC2012 # POSIX has no other way to read a time of change
   LC_ALL=C ls -ln -- "$@" 2> /dev/null | awk -v now="$al_now" -v max_minutes="$al_max" -v mode="$al_mode" \
-    -f "$scripts_dir/awk/civil-days.awk" -f "$scripts_dir/awk/file-ages.awk"
+    -f "$scripts_dir/awk/days-since-epoch.awk" -f "$scripts_dir/awk/file-ages.awk"
 }
 
 file_ages() { # file... -> "<minutes since the last change> <file>", one line for each file
@@ -81,5 +81,5 @@ recent_files() { # directory, minutes -> each *.jsonl file there that changed in
 }
 
 shift_date() { # YYYY-MM-DD, days (a negative number is earlier) -> the date that many days later
-  awk -v start_date="$1" -v offset_days="$2" -f "$scripts_dir/awk/civil-days.awk" -f "$scripts_dir/awk/shift-date.awk"
+  awk -v start_date="$1" -v offset_days="$2" -f "$scripts_dir/awk/days-since-epoch.awk" -f "$scripts_dir/awk/shift-date.awk"
 }

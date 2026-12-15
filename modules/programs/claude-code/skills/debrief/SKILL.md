@@ -10,8 +10,9 @@ disable-model-invocation: true
 Keep what the next session needs. The result is a few memory files and one handoff for the current branch. The skill shows each change and asks once, in one approval form. It applies only what the user approves.
 
 Each tool call makes Claude read the whole session again. Keep the calls few: read in one turn, ask once, and write in one turn. These steps ask again:
-- `pickup` can ask a second pane (`references/handoff-pickup.md`).
-- The `save to` pane and the `memories` pane each ask in their own form (`references/form-panes.md`).
+- `pickup` can ask a second pane and a `handoff` pane (`references/handoff-pickup.md`).
+- `session` asks the `handoff` pane in the first form, and `Overwrite` gets a `review` pane with the new text (`references/panes-session-memories.md`).
+- The `save to` pane and the `memories` pane each ask in their own form (`references/panes-session-memories.md`).
 - `Review each` and `Each memory` ask one form for each group of 4 panes. More than 4 panes also make more forms.
 - `memories` mode asks one more form for each round, and the `next` pane ends each one.
 - In plan mode, a rejected `ExitPlanMode` starts another round (`references/plan-mode.md`).
@@ -29,7 +30,7 @@ The arguments are the last line of this text, after `ARGUMENTS:`. If that line i
 | `/debrief [focus]` | `session` | At the end of a session | Memories, instruction-file rules, skill ideas and the handoff. The focus sets the next step. |
 | `/debrief handoff only` | `session` | In mid-session, or before `/clear` | The handoff for this branch only |
 | `/debrief review memories` | `memories` | To check, review or change memory | A list of all memories, fixes for the findings, and the changes that the request asks for |
-| `/debrief pickup` | `pickup` | At the start of a session | A report on the handoff. It writes no file. |
+| `/debrief pickup` | `pickup` | At the start of a session | A report on the handoff, and a choice to keep or delete it |
 
 **Routing.** Compare the first word of the arguments with `pickup`, without case. If it matches, run `pickup`. Otherwise read all the arguments as the intent of the user:
 - A request for the handoff alone (`handoff`, `just the handoff`, `before /clear`) selects `session` mode with the scope `handoff only`.
@@ -47,9 +48,9 @@ In one turn, run the script and read the files for the mode. Use parallel tool c
 
 | Mode | Also read |
 |---|---|
-| `session` | `references/session-review.md`, `references/approval-form.md`, `references/pane-rules.md`, `references/form-panes.md`, `references/chat-output.md`, `references/writing-files.md`, `references/handoff-format.md` |
-| `memories` | `references/memory-review.md`, `references/memory-checks.md`, `references/approval-form.md`, `references/pane-rules.md`, `references/form-panes.md`, `references/chat-output.md`, `references/writing-files.md` |
-| `pickup` | `references/handoff-pickup.md`, `references/pane-rules.md`, `references/pickup-panes.md`, `references/pickup-report.md` |
+| `session` | `references/session-review.md`, `references/approval-form.md`, `references/panes-shared-rules.md`, `references/panes-session-memories.md`, `references/chat-session-memories.md`, `references/writing-files.md`, `references/handoff-format.md` |
+| `memories` | `references/memory-review.md`, `references/memory-checks.md`, `references/approval-form.md`, `references/panes-shared-rules.md`, `references/panes-session-memories.md`, `references/chat-session-memories.md`, `references/writing-files.md` |
+| `pickup` | `references/handoff-pickup.md`, `references/panes-shared-rules.md`, `references/panes-pickup.md`, `references/chat-pickup.md` |
 
 - Plan mode: also read `references/plan-mode.md`.
 - When `session` starts `memories` mode (the `memories` pane, or text in `ExitPlanMode`), read the files of `memories` mode that you have not read yet.
@@ -60,13 +61,24 @@ In one turn, run the script and read the files for the mode. Use parallel tool c
 
 ## Output
 
-Every mode has the same shape: the header, the footer lines, the panes, and a short report. `references/chat-output.md` and `references/pickup-report.md` own the chat text. `references/pane-rules.md`, `references/form-panes.md` and `references/pickup-panes.md` own the panes. `references/plan-mode.md` owns the plan file. A mode file may name an end line, but it never defines a header, a report or a pane.
+Every chat output of every mode has the same shape: a header, a summary and bullets. This includes the header before a form, the report after the writes, each end state and the report of `pickup`. `references/chat-session-memories.md` and `references/chat-pickup.md` own the content of each line. `references/panes-shared-rules.md`, `references/panes-session-memories.md` and `references/panes-pickup.md` own the panes. `references/plan-mode.md` owns the plan file. A mode file may name an end state, but it never defines the shape of the chat text or a pane. Two plain lines can come before the shape: `Form <i> of <k>` before a form, and the `Ignoring` line of `pickup`.
 
-- **One header.** `DEBRIEF · <mode> · <summary>`.
-- **One verb.** The user applies or skips a change. The report says `applied <n> of <m>`.
+```
+**Debrief · <mode>** · <result>
+
+<summary: 1 or 2 sentences>
+
+- <Label>: <value>
+- <Label>: <value>
+```
+
+- **One header.** `**Debrief · <mode>** · <result>`. The bold text has the word `Debrief` and the mode. The result starts in lowercase. In the report after the writes, the result is `applied <n> of <m>`. Before a form, the result is the count of changes.
+- **One summary.** The summary has 1 or 2 sentences, and each has 25 words or fewer. Write for the user, in plain words. Say what the run did and what stays open. Name no path and no script field, and do not repeat the count of the header or the text of a bullet. A summary always has a final period. Print it in each output, including an end line. **Why:** a count alone does not tell the user what happened.
+- **One bullet list.** Each bullet has the form `- Label: value`. The label starts with a capital letter. The value starts in lowercase, unless it is a name, a path or a command. Name each path one time in each output. A bullet with one clause has no final period. **Why:** a bullet always starts a new line, and a plain line can join the line before it.
+- **One verb.** The user applies or skips a change. The bullets of a report say `Applied`, `Skipped`, `No answer` or `Failed`.
 - **One way to see more.** The user types `show <n>` or `show all` in `Other` of any pane.
-- **One text style.** The chat header is `DEBRIEF · <mode> · <summary>`, and the summary starts in lowercase. A pane header starts in lowercase, except a name such as `AGENTS.md`. An option label uses sentence case with 1 to 5 words. An option description is one sentence with a final period. A chat line has the form `Label: value`. The label starts with a capital letter. The value starts in lowercase, unless it is a name, a path or a command. A line with one clause has no final period. Use straight double quotes. Use `·` between the parts of a header or a state line, ` - ` between the parts of a list line, `,` between items and `->` before a result. One pair of parentheses holds one group.
-- **No narration.** Print the result. Print no lead-in, no step narration and no closing recap. A failed write, a secret and a delete keep full detail.
+- **One text style.** A pane header starts in lowercase, except a name such as `AGENTS.md`. An option label uses sentence case with 1 to 5 words. An option description starts with the result and has one or two short sentences, each with a final period. Use straight double quotes. Use `·` between the parts of a header or a state line, ` - ` between the parts of a bullet, `,` between items and `->` before a result. One pair of parentheses holds one group.
+- **No narration.** Print the result. Print no lead-in and no step narration. The summary is the only prose, and it says what happened, not what you did. A failed write, a secret and a delete keep full detail.
 
 ## Glossary
 
@@ -91,7 +103,7 @@ Use each term for one meaning, in every file and in every output.
 
 These rules apply to every mode.
 
-- **Show each change, and ask before you write.** The list pane, a change pane or the plan file shows it. Name each instruction file by its absolute path. **Why:** memory lives in several places, and the user cannot approve a change that they cannot see.
+- **Show each change, and ask before you write.** The handoff pane, the list pane, a change pane, a review pane or the plan file shows it. Name each instruction file by its absolute path. **Why:** memory lives in several places, and the user cannot approve a change that they cannot see.
 - **Ask separately about instruction files.** Each instruction file gets its own pane in the approval form. A general approval never covers it. **Why:** these files load in every session, and `AGENTS.md` also reaches other AI tools.
 - **Keep the harness keys.** When you edit a memory file, keep every key in `metadata` (`node_type`, `originSessionId`, `modified` and unknown keys). Write only `name`, `description` and `metadata.type` yourself. Add no harness key to a file that has none. **Why:** the memory review uses the keys to date relative phrases. A lost key cannot be recovered.
 - **Never write a credential-shaped value into memory.** Record where the secret lives. If a memory holds one, plan to replace it, and tell the user to rotate the credential. **Why:** memory files are plain text and load in every session.
@@ -104,7 +116,7 @@ These rules apply to every mode.
 
 ## Plan mode
 
-Plan mode ends each turn with `ExitPlanMode`, and its rules win over this skill. So the skill works with it. `session` and `memories` run the review, ask only the `save to` pane and the instruction panes, and write nothing until the user approves the exit. `pickup` prints the report and seeds the plan file. The steps are in `references/plan-mode.md`.
+Plan mode ends each turn with `ExitPlanMode`, and its rules win over this skill. So the skill works with it. `session` and `memories` run the review, ask only the `save to` pane and the instruction panes, and write nothing until the user approves the exit. `pickup` prints the report and seeds the plan file. It asks no `handoff` pane. The steps are in `references/plan-mode.md`.
 
 ## Memory
 
@@ -123,8 +135,8 @@ Claude reads a topic file only when its `description` matches the task. Write a 
 - Merge threshold: propose that the user merge related memories near 150 lines or 20 KB.
 - Index line: 150 characters or fewer, with the title and the link. If a line is longer, leave out detail from the hook.
 
-**Handoff.** One handoff exists for each branch: `session-handoff-<slug>.md`. Each `session` run merges into it. The slug is the branch name with `/` replaced by `-`. Use `detached-<worktree directory name>` for a detached HEAD, so two detached worktrees keep two handoffs. Use `nobranch` outside git. `GIT` shows the slug. Several handoffs mean several branches, not several runs. Two sessions on one branch share one handoff. Each "In flight" item has the tag of its session (`references/handoff-format.md`).
+**Handoff.** One handoff exists for each branch: `session-handoff-<slug>.md`. Each `session` run merges into it, unless the user chooses `Overwrite` (`references/panes-session-memories.md`). In `pickup` mode, the user can delete it. The slug is the branch name with `/` replaced by `-`. Use `detached-<worktree directory name>` for a detached HEAD, so two detached worktrees keep two handoffs. Use `nobranch` outside git. `GIT` shows the slug. Several handoffs mean several branches, not several runs. Two sessions on one branch share one handoff. Each "In flight" item has the tag of its session (`references/handoff-format.md`).
 
 **Stale handoff.** A handoff is stale when `age_days` is more than 14, or when `branch` is `gone` or starts with `merged`. A handoff with `active_session=yes` is not stale.
 
-**Memory hint.** `HANDOFFS` ends with `memory_issues: <n>`. It counts the index problems, the frontmatter problems and the stale handoffs that the mode read. After the run, if `n` is more than 0, print one last line: `Memory: <n> to fix. Run /debrief review memories.` Do not count an issue that this run fixed. `memories` mode prints no hint, and a cancel prints no hint.
+**Memory hint.** `HANDOFFS` ends with `memory_issues: <n>`. It counts the index problems, the frontmatter problems and the stale handoffs that the mode read. After the run, if `n` is more than 0, print one last bullet: `- Memory: <n> to fix. Run /debrief review memories.` Do not count an issue that this run fixed. In `pickup`, count before a delete. `memories` mode prints no hint, and a cancel prints no hint.

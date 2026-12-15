@@ -5,7 +5,7 @@
 #   now          The local time now, "YYYY-MM-DD HH:MM".
 #   max_minutes  The age limit in minutes, or empty for no limit.
 #   mode         "ages" prints "<minutes> <file>", and "names" prints only "<file>".
-# Load civil-days.awk before this file.
+# Load days-since-epoch.awk before this file.
 BEGIN {
   split(now, now_parts, /[-: ]/)
   now_year = now_parts[1] + 0

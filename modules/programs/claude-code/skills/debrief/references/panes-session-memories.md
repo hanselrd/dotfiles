@@ -1,14 +1,14 @@
 # Form panes
 
-Read this file when `session` or `memories` asks a pane. The rules for all panes are in `references/pane-rules.md`. Follow the rules in `SKILL.md`.
+Read this file when `session` or `memories` asks a pane. The rules for all panes are in `references/panes-shared-rules.md`. Follow the rules in `SKILL.md`.
 
 ## List pane: `changes`
 
-Question: one line for each change, in the order of the list: `<number>. <action> <name> - <change>`. Keep each line to 70 characters. Then the hint:
+The list holds each `handoff`, `memory` and `index` change except the handoff of this branch, which has its own pane (see "Handoff pane"). Question: one line for each change, in the order of the list: `<number>. <action> <name> - <change>`. Keep each line to 70 characters. Then the hint:
 
 ```
-1. edit session-handoff-main.md - in flight: parser tests
-2. new feedback-build-cmd.md - use just build, not make
+2. delete session-handoff-old.md - stale, 40 days
+3. new feedback-build-cmd.md - use just build, not make
 Type "show 2", "skip 3" or an edit in Other.
 ```
 
@@ -35,7 +35,38 @@ To do something else, tell Claude in Other.
 
 - If the instruction file is a link, `File:` shows the path of the real file. **Why:** the edit changes that file.
 - Options: `Apply` with the description `Apply this change.` and `Skip` with the description `Apply nothing for this change.`
-- Open work can remain after the session. Then the `Skip` of a pane that edits the handoff of this branch has this description: `Apply nothing. The in-flight work stays unrecorded.` Never give it to a pane that deletes a handoff. **Why:** a skipped handoff loses the state of the work. The diff does not show that loss.
+- The handoff of this branch has its own pane (see "Handoff pane"), and it keeps the `Skip` description of that pane.
+
+## Handoff pane: `<n> handoff`
+
+Use it for the change of the handoff of this branch. Ask it in the first form, before the list pane. The handoff of another branch, which only expires, stays in the list pane. Question:
+
+```
+File: <file name>
+Change: <one line>
+Reason: <one line>
+<diff of the merge>
+(<n> more lines. Type "show" in Other.)
+To do something else, tell Claude in Other.
+```
+
+| State | Options |
+|---|---|
+| The handoff exists, and the action is `edit` | `Merge` (Recommended), `Overwrite`, `Skip` |
+| The action is `new` or `delete` | `Apply`, `Skip` |
+
+| Option | Description |
+|---|---|
+| `Merge` (Recommended) | `Merge this session into the handoff. Items that stay open are kept.` |
+| `Overwrite` | `Replace the handoff with this session only. Deletes <n> older items.` Write `1 older item` for one. |
+| `Apply` | `Apply this change.` |
+| `Skip` | `Apply nothing for this change.` |
+
+- The diff shows the merge. The text of `Overwrite` is a handoff that holds only this session. It has the `As of` line, the sections of this session, and each item that has the tag of an active session. `<n>` is the count of in-flight items and dead ends that the overwrite deletes from the current handoff. If an active session owns items, add `Keeps <m> items of an active session.` to the description (`Keeps 1 item of an active session.` for one). If it owns no items, add nothing. **Why:** an overwrite must never delete the work of a session that still runs (`references/other-sessions.md`).
+- If the overwrite text equals the merge text, `<n>` is 0. Ask the `Apply` and `Skip` pane, because the choice has no effect.
+- `show` in `Other` prints the merge text and the overwrite text. Then ask the same pane again.
+- When open work remains after the session, the `Skip` description is `Apply nothing. The in-flight work stays unrecorded.` Never give it to a pane that deletes a handoff.
+- `Other` text that asks for the overwrite, for example `overwrite`, selects `Overwrite`. Each `Overwrite` gets a `review` pane that shows the overwrite text before the write. `Skip` in that pane writes nothing for the handoff. It does not apply the merge.
 
 ## Review pane: `<n> review`
 
@@ -127,7 +158,7 @@ To do something else, tell Claude in Other.
 
 ## Memories: `memories`
 
-Use it when `session` finds nothing to save. Ask it alone, after the end line `nothing to save`. Question: `Nothing to save from this session. Review all memories?`
+Use it when `session` finds nothing to save. Ask it alone, after the end state `nothing to save`. Question: `Nothing to save from this session. Review all memories?`
 
 | Option | Description |
 |---|---|

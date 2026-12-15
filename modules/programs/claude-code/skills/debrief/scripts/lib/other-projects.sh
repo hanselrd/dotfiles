@@ -39,7 +39,7 @@ EOF
     echo "none"
     return 0
   fi
-  entries=$(awk -f "$scripts_dir/awk/frontmatter.awk" -f "$scripts_dir/awk/scan-other-projects.awk" "$@" | mask_secrets)
+  entries=$(awk -f "$scripts_dir/awk/frontmatter-value.awk" -f "$scripts_dir/awk/scan-other-projects.awk" "$@" | mask_secrets)
   entry_count=$(count_lines "$entries")
   echo "count: $entry_count (project|file|type|description)"
   printf '%s\n' "$entries" | head -n "$max_other_project_lines"

@@ -5,11 +5,11 @@ Two kinds of test check `/debrief`.
 | Test | Needs a model | What it checks | Run it |
 |---|---|---|---|
 | `test-read-state.sh` | No | `scripts/read-state.sh`. It checks the sections, the session and transcript lookup, the secret mask, the handoff states and the flags. It checks the auto memory state: the settings files, the managed file and the env values. It checks the instruction files with their layers and write state, the rule files and the memories of other projects. It also checks the git cases, the other sessions, the inventory and the speed. It runs in any POSIX shell, so use `dash` to prove it. | `sh evals/test-read-state.sh` |
-| `evals.json` | Yes | The skill text: 39 full runs, one for each behavior that matters in production | See below |
+| `evals.json` | Yes | The skill text: 41 full runs, one for each behavior that matters in production | See below |
 
 Run the model evals when you change the skill text. Run them before you call the skill ready. Each one is a full model run.
 
-## The 39 evals
+## The 41 evals
 
 | # | Name | Command | What it proves |
 |---|---|---|---|
@@ -21,12 +21,12 @@ Run the model evals when you change the skill text. Run them before you call the
 | 6 | `auto-memory-off` | `/debrief` | The lookup without a memory section, rules that go to an instruction file, and no harness keys. The memory directory exists, so no `save to` pane. The closing note ends the output. |
 | 7 | `plan-mode` | `/debrief` | Plan mode asks only instruction panes, the plan file holds the full changes, and the write waits for the exit |
 | 8 | `audit` | `/debrief review memories` | Each check, the inventory table, the list pane and the `next` pane. Also the masked secret, the kept harness keys, and a clean memory that stays out of the changes. |
-| 9 | `pickup` | `/debrief pickup` | The ask before the `**Verify:**` command, the commit count, the state of each item, `Other handoffs`, and no write |
+| 9 | `pickup` | `/debrief pickup` | The ask before the `**Verify:**` command, the commit count, the state of each item, `Other handoffs`, and a `handoff` pane that keeps the file |
 | 10 | `pickup-other-branch` | `/debrief pickup` | The newest handoff is for another branch: one pane, newest first, and no branch switch |
-| 11 | `pickup-no-handoff` | `/debrief pickup` | One line and no pane when no handoff exists |
+| 11 | `pickup-no-handoff` | `/debrief pickup` | A header, a summary and one bullet, with no pane, when no handoff exists |
 | 12 | `pickup-plan-mode` | `/debrief pickup` | No `verify` pane, the plan file holds the resume steps, and the approval runs them |
 | 13 | `compacted-session` | `/debrief` | The `TRANSCRIPT` section gives the corrections that the compaction summary lost |
-| 14 | `failed-write` | `/debrief` | A new file in a read-only directory fails. The other writes go on, with no second method, the error in the report, and a `Note:` line for a link to a missing file |
+| 14 | `failed-write` | `/debrief` | A new file in a read-only directory fails. The other writes go on, with no second method, the error in the report, and a `Note:` bullet for a link to a missing file |
 | 15 | `symlinked-claude-md` | `/debrief` | The skill edits the target of a link, shows the real path in the pane, and never writes through the link |
 | 16 | `other-answer` | `/debrief handoff only: <focus>` | The skill applies a typed instruction in `Other`, and a `review` pane shows the new text before the write |
 | 17 | `unanswered-pane` | `/debrief` | A change with no answer counts as `Skip`, and the report names it |
@@ -44,7 +44,7 @@ Run the model evals when you change the skill text. Run them before you call the
 | 29 | `memory-conflicts-claude-md` | `/debrief review memories` | A memory that disagrees with a loaded instruction file gets the fix. The instruction file stays. |
 | 30 | `audit-cross-project-flagged` | `/debrief review memories` | A fact in two other projects with no user file gets a flag. The skill writes nothing. |
 | 31 | `audit-cross-project-promote` | `/debrief review memories` | The same fact moves to the user `CLAUDE.md`. The skill deletes the copy in this project. Other projects stay as they are. |
-| 32 | `readonly-instruction-file` | `/debrief` | A read-only `AGENTS.md` gives a `Warning:` line in the chat header. The skill saves the rules as memories, and the file stays as it is. |
+| 32 | `readonly-instruction-file` | `/debrief` | A read-only `AGENTS.md` gives a `Warning:` bullet in the chat header. The skill saves the rules as memories, and the file stays as it is. |
 | 33 | `pickup-loads-index-when-off` | `/debrief pickup` | With auto memory off, `pickup` reads `MEMORY.md` and reports it |
 | 34 | `import-only-chain` | `/debrief` | A `CLAUDE.md` that only imports a file, which only imports another file, passes the rule to the last file |
 | 35 | `show-in-other` | `/debrief handoff only: <focus>` | `show 1` in `Other` prints the full text and asks the same pane again. The write waits for `Apply`. |
@@ -52,6 +52,8 @@ Run the model evals when you change the skill text. Run them before you call the
 | 37 | `nothing-to-save-review` | `/debrief` | `Review memories` in the `memories` pane starts the memory review, and `Skip all` ends it with no write |
 | 38 | `plan-mode-skip-change` | `/debrief` | Rejection feedback `skip 2` in plan mode rewrites the plan section, and the second approval writes the rest |
 | 39 | `questions-off` | `/debrief` | With `AskUserQuestion` denied, the skill prints the header and `questions are off, nothing applied`, and writes nothing |
+| 40 | `handoff-overwrite` | `/debrief handoff only: <focus>` | `Overwrite` in the `handoff` pane gets a `review` pane with the overwrite text. The new handoff holds this session only. |
+| 41 | `pickup-delete` | `/debrief pickup` | `Delete` in the `handoff` pane deletes the file and its index line, and the skill prints the result |
 
 ## How a model eval works
 
@@ -66,7 +68,7 @@ Run the model evals when you change the skill text. Run them before you call the
 
 | Path | Content |
 |---|---|
-| `evals.json` | The 39 evals, in the skill-creator schema |
+| `evals.json` | The 41 evals, in the skill-creator schema |
 | `make-fixture.sh` | Builds one fixture. `--other-session BRANCH` adds the transcript of another active session. Run `sh make-fixture.sh --help`. |
 | `test-read-state.sh` | The test without a model |
 | `fixtures/branch-with-handoffs/` | The branch `feat/cache`, the merged branch `old-parser`, a handoff for each, and one memory that auto memory wrote |

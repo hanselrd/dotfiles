@@ -22,9 +22,9 @@ Recover in one round:
 2. Apply the approved change again to the new text:
    - `MEMORY.md`: add, replace or delete the one line again.
    - Memory file: apply the change if each line that it replaces or deletes has the same text in the new file.
-   - Handoff: merge again (`references/handoff-format.md`). Keep each item that has the tag of another session. Replace only the items of this session.
+   - Handoff: merge again (`references/handoff-format.md`). Keep each item that has the tag of another session. Replace only the items of this session. After an `Overwrite`, build the overwrite text again on the new file. It keeps each item that has the tag of an active session.
 3. If a memory file or `MEMORY.md` applies with no overlap, write it. Ask nothing.
-4. If a change overlaps, or if the change edits the handoff, ask the `conflict` pane for each such file (`references/form-panes.md`).
+4. If a change overlaps, or if the change edits the handoff, ask the `conflict` pane for each such file (`references/panes-session-memories.md`).
 5. Use one round only. If a second conflict occurs on the same file, count it as a failed write. Give the reason `changed by another session`.
 
 ## 3. Failed write
@@ -33,4 +33,4 @@ For each other error, do not retry the write and do not use another method. Then
 
 A failed write does not stop the other writes. Write each other change as the user approved it. Sometimes a file that you wrote links to a file that failed. An example is a handoff that names a new memory. Then add one line to the report: `Note: <file> names <missing file>, which was not written.` Do not edit the written file to delete the link. **Why:** the link tells the user what to write again.
 
-Then print the report (`references/chat-output.md`).
+Then print the report (`references/chat-session-memories.md`).

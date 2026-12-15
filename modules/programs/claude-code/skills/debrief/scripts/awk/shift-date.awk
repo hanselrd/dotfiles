@@ -2,7 +2,7 @@
 # Variables:
 #   start_date   "YYYY-MM-DD".
 #   offset_days  A whole number of days.
-# Load civil-days.awk before this file.
+# Load days-since-epoch.awk before this file.
 BEGIN {
   shifted = days_since_epoch(substr(start_date, 1, 4) + 0, substr(start_date, 6, 2) + 0, substr(start_date, 9, 2) + 0) + offset_days + 719468
   era = int(shifted / 146097)

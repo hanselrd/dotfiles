@@ -71,7 +71,7 @@ Each `file=` line has these values:
    If a loaded file already has the rule, do not propose it again. Never write one rule into two files.
 
    Text for `AGENTS.md` must work for every AI tool. Do not name Claude, Claude Code or its features in it. This also applies when `CLAUDE.md` imports `AGENTS.md`, and when one file is a link to the other.
-5. Ask before you edit an instruction file. Give each file its own `instruction` change and its own pane (`references/form-panes.md`). Name the absolute path. Add a reason to the question when:
+5. Ask before you edit an instruction file. Give each file its own `instruction` change and its own pane (`references/panes-session-memories.md`). Name the absolute path. Add a reason to the question when:
    - The target is a `subdirectory` file: it does not load in this session unless work happens in its subtree.
    - The target is a `user` file: it changes every project.
    - Two files qualify, for example the project file and the user file for a rule of unknown scope: name both, and use the pane `Two files`.
@@ -80,7 +80,7 @@ Each `file=` line has these values:
 
 ## Read-only files
 
-If the file that a rule needs has `writable=no`, do not edit it. Save the rule as a memory in the memory directory. Print one `Warning:` line in the chat header, and print it again in the report (`references/chat-output.md`):
+If the file that a rule needs has `writable=no`, do not edit it. Save the rule as a memory in the memory directory. Print one `Warning:` bullet in the chat header, and print it again in the report (`references/chat-session-memories.md`):
 
 `Warning: <path> is read-only (<reason>). The rule goes to the memory directory. <tail>`
 
@@ -110,9 +110,9 @@ A rule that is useful in more than one place belongs in a higher layer. Move it 
 | One rule in two files or more below one directory (for example two `subdirectory` files) | Move the rule to the nearest common file above them. Delete the copies. | `session` (files that this session touched), `memories` (all loaded files) |
 | One rule in a `subdirectory` file and in a `project` file | Delete the `subdirectory` copy. | `session`, `memories` |
 | One rule in a `local` file and in a `project` file | Delete the `local` copy. | `session`, `memories` |
-| One rule in a `project` file and in the `user` file | Keep both. Put the file on the `Flagged:` line. **Why:** the team shares the `project` file, and no one shares the `user` file. | `memories` |
+| One rule in a `project` file and in the `user` file | Keep both. Put the file on the `Flagged:` bullet. **Why:** the team shares the `project` file, and no one shares the `user` file. | `memories` |
 | A memory that repeats a loaded instruction file | Delete the memory (`references/memory-checks.md`, "Derivable"). | `memories` |
-| A memory fact that two projects or more repeat, this one included | Add it to the `user` file, if that file exists and has `writable=yes`. A separate `memory` change deletes the copy in this project. Otherwise put it on the `Flagged:` line. | `memories` only |
+| A memory fact that two projects or more repeat, this one included | Add it to the `user` file, if that file exists and has `writable=yes`. A separate `memory` change deletes the copy in this project. Otherwise put it on the `Flagged:` bullet. | `memories` only |
 | A rule in a `local` file that the user wants to share | Move it to the `project` file. | Only when the user asks |
 
 - A move from `local` to `project` makes a personal rule visible to the team. A move to `user` changes every project. Say so in `Reason:`.

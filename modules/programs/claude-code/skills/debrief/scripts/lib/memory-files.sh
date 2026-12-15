@@ -81,7 +81,7 @@ scan_memory_files() {
     -v local_branches="$local_branches" -v merged_branches="$merged_branches" -v active_slugs="$active_slugs" \
     -v find_problems="$want_flags" -v build_inventory="$want_inventory" \
     -v count_index_issues="$want_index" -v count_file_problems="$want_memories" \
-    -f "$scripts_dir/awk/civil-days.awk" -f "$scripts_dir/awk/frontmatter.awk" -f "$scripts_dir/awk/scan-memory-files.awk" \
+    -f "$scripts_dir/awk/days-since-epoch.awk" -f "$scripts_dir/awk/frontmatter-value.awk" -f "$scripts_dir/awk/scan-memory-files.awk" \
     "$@")
   split_scan_output "$scan_output"
 }

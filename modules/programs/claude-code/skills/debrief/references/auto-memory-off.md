@@ -12,20 +12,20 @@ Claude Code does not read or write the auto memory directory while auto memory i
 
 ## What changes
 
-- Nothing writes memory during the session. `/debrief` is the only writer. Never name auto memory as a reason on the `Not saved:` line, and skip the `this_session` check.
+- Nothing writes memory during the session. `/debrief` is the only writer. Never name auto memory as a reason as a `Not saved:` bullet, and skip the `this_session` check.
 - Claude Code does not load `MEMORY.md` at session start. `/debrief` still writes the memories and the handoff. `pickup` reads `MEMORY.md` itself (see below). `memories` mode reads the files directly.
 - A rule that must apply in every session needs a file that always loads. Memory files do not load now. Choose where the rule goes:
 
   | Memory directory | Instruction file that can hold the rule | Where the rule goes |
   |---|---|---|
   | Exists | A writable file exists | The instruction file (`references/instruction-files.md`). Give it its own `instruction` change. |
-  | Exists | None, or only read-only files | A memory. For a read-only file, print the `Warning:` line. |
-  | Missing | A writable file exists | The user chooses in the `save to` pane (`references/form-panes.md`). |
-  | Missing | None, or only read-only files | The user approves the new directory in the `save to` pane (`references/form-panes.md`). |
+  | Exists | None, or only read-only files | A memory. For a read-only file, print the `Warning:` bullet. |
+  | Missing | A writable file exists | The user chooses in the `save to` pane (`references/panes-session-memories.md`). |
+  | Missing | None, or only read-only files | The user approves the new directory in the `save to` pane (`references/panes-session-memories.md`). |
 
   Other memories and the handoff always go to the memory directory. **Why:** they are session state, and the instruction files hold only rules.
-- The `save to` pane is in `references/form-panes.md`. The flow of its answers is in `references/approval-form.md`.
-- `pickup` also reads `MEMORY.md`, in the same turn as the handoff. Skip it if it does not exist. The index is then in the session, and Claude reads a memory file when its description fits the task. Add one line to the report: `Memory index: loaded MEMORY.md (<n> lines), because auto memory is off.`
+- The `save to` pane is in `references/panes-session-memories.md`. The flow of its answers is in `references/approval-form.md`.
+- `pickup` also reads `MEMORY.md`, in the same turn as the handoff. Skip it if it does not exist. The index is then in the session, and Claude reads a memory file when its description fits the task. Add one bullet to the report: `Memory index: loaded MEMORY.md (<n> lines) because auto memory is off`.
 
 ## File format
 

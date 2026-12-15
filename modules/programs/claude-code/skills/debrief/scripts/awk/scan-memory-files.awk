@@ -1,5 +1,5 @@
 # Scan the memory files of one project in one pass. The shell gives the files as arguments.
-# Load civil-days.awk and frontmatter.awk before this file.
+# Load days-since-epoch.awk and frontmatter-value.awk before this file.
 #
 # Variables (-v):
 #   all_file_names      " a.md b.md " with every memory file, so a link or an index line can be checked.
