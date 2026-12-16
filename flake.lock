@@ -32,11 +32,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1796636811,
-        "narHash": "sha256-TjKnakLfY4smkxIVgR2g7KbBc4WoUNh4x4EXUJRCOnw=",
+        "lastModified": 1797331011,
+        "narHash": "sha256-zoK5YhfHcxLhSyhmBq+hJCc0/VK5DPtxarOsOGd7dQw=",
         "ref": "refs/heads/staging",
-        "rev": "61d751f61b266397d9abfe8ffd29a3bf9af45b26",
-        "revCount": 807,
+        "rev": "fc2fa93a3f29b3a9eaf07b12f7cacbf4bba96dde",
+        "revCount": 811,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/amber-lang/amber"
@@ -121,11 +121,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797255597,
+        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
         "type": "github"
       },
       "original": {
@@ -252,11 +252,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797138132,
-        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -333,11 +333,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797128794,
-        "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
+        "lastModified": 1797294600,
+        "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
+        "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
         "type": "github"
       },
       "original": {
@@ -444,11 +444,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1797089183,
-        "narHash": "sha256-8pBgmprtVWV3hA7J31K7NwHl9W8G9B27mjrBEAHa/yM=",
+        "lastModified": 1797330049,
+        "narHash": "sha256-SLcNXthx/POOy9VnQ0bF5uYRz3e6WL+MZzaslFSGesA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
+        "rev": "1a164748c5d5451df848db85587cb879247d700a",
         "type": "github"
       },
       "original": {
@@ -460,11 +460,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797024251,
-        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
+        "lastModified": 1797314405,
+        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5845f98838c97f955775009bea141c8e442b692c",
+        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
         "type": "github"
       },
       "original": {
@@ -544,11 +544,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797176844,
-        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
+        "lastModified": 1797427257,
+        "narHash": "sha256-aJDw22pKz/G37ccUC6a38gSKImWBa9qIQmrRWjXcmmI=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
+        "rev": "5c68049ceaec8a437a9b51c325e2f6fd40dedd94",
         "type": "github"
       },
       "original": {
@@ -769,11 +769,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1796818834,
-        "narHash": "sha256-6iNjZTzyd4rRB8qVGKGBS4MzaYAeIl2LhOYf2XaT2Rs=",
+        "lastModified": 1797423302,
+        "narHash": "sha256-re9lgjY3kjA+q7efTN78pfqsK8EqI8xlKSofFFGDMqw=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "4772ea4aa2fe554f2cd1333c8d0ef07873cdfafd",
+        "rev": "e70f34937291c4b1f9df62ea27158f8c81337d85",
         "type": "github"
       },
       "original": {
@@ -790,11 +790,11 @@
         "zig-flake": "zig-flake"
       },
       "locked": {
-        "lastModified": 1796760951,
-        "narHash": "sha256-VWY5jh9KBpWQ2EAD5tUUSM+y9BneQGXg+Cx7I/3cO2I=",
+        "lastModified": 1797370188,
+        "narHash": "sha256-TKS6dYJ8aOf2bylV03Id+59dDxLkoBlK3IJtlNhWLTs=",
         "owner": "zigtools",
         "repo": "zls",
-        "rev": "d063b84f28f224834578babf7b46fb566eb8ef4f",
+        "rev": "ceb8d3f6a070cfd7b596406f799fbb693c3c92ff",
         "type": "github"
       },
       "original": {

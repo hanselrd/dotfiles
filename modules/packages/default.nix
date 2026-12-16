@@ -1,4 +1,4 @@
-{ self,lib, ... }: {
+{ self, lib, ... }: {
   packages = self.lib.eachSystem (
     system:
     let
@@ -8,7 +8,7 @@
       dotfiles = pkgs.buildGoModule {
         name = "dotfiles";
         src = self.outPath;
-        vendorHash = "sha256-PBDfi6qvN9o+xsaqwXUVOTnIYzC13tF9NMDHDfVtIco=";
+        vendorHash = "sha256-Di+Q2tsV8zqcyrqIB1QY31xpZFaMzfaaLZvOa0ug/nI=";
         subPackages = [ "cmd/..." ];
         env.CGO_ENABLED = "0";
         goSum = self.outPath + "/go.sum";
@@ -22,10 +22,10 @@
       };
 
       dotfiles-with-secrets =
-        if lib.readFile (self.outPath + "/secrets/go.mod" ) != "" then
+        if lib.readFile (self.outPath + "/secrets/go.mod") != "" then
           dotfiles.overrideAttrs {
             name = "dotfiles-with-secrets";
-            vendorHash = "sha256-xT9VLL1OnvUgYjYasjODkUslJl0P7chjsonb30YOnrc=";
+            vendorHash = "sha256-duZK5NmAwRjILoisABrs1AvCpI+CeqTHIhlT2PrMDX8=";
             proxyVendor = true;
             modRoot = "secrets";
             goSum = self.outPath + "/secrets/go.sum";

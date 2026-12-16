@@ -52,8 +52,8 @@ in
     claude-plugins-official = mkGithubPin {
       owner = "anthropics";
       repo = "claude-plugins-official";
-      rev = "13c93bde72a6e3b1d001eab1bec73f9177f4fe1c"; # github:anthropics/claude-plugins-official/main
-      hash = "sha256-MDW+Yv206NcPQ/jO11xsQpj+OQGO+kfI6ojcSKyguFQ=";
+      rev = "03ee161f621d745fa84a4b88e935cebdbf446fd3"; # github:anthropics/claude-plugins-official/main
+      hash = "sha256-IYhim1zZ51UyX1V6xh3IO+0Sb1Tnh3kYG3VgPkxyTWY=";
     };
 
     humanizer = mkGithubPin {
@@ -73,8 +73,8 @@ in
     mattpocock-skills = mkGithubPin {
       owner = "mattpocock";
       repo = "skills";
-      rev = "665a2d04a818b88e57e5f535f958794134857c25"; # github:mattpocock/skills/main
-      hash = "sha256-XxZJxw/ZTwsyE2tGZcrIAKC0RB3VWcmFxRe2nCW5Bro=";
+      rev = "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3"; # github:mattpocock/skills/main
+      hash = "sha256-V1gRjNynwS7h9vvNZFKvV4q9OqxQ4WM87QyYiLeGOP8=";
     };
 
     mode-indicator = mkGithubPin {

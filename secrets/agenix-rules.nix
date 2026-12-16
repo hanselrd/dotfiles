@@ -32,6 +32,21 @@ let
     "gh-token" = [ blue ];
     "smb-data-creds" = [ blue ];
 
+    "cmd/rts/main.go" = [ yellow ];
+    "go.mod" = [ yellow ];
+    "go.sum" = [ yellow ];
+    "internal/rts/build.go" = [ yellow ];
+    "internal/rts/build_test.go" = [ yellow ];
+    "internal/rts/debug.go" = [ yellow ];
+    "internal/rts/debug_test.go" = [ yellow ];
+    "internal/rts/links.go" = [ yellow ];
+    "internal/rts/links_test.go" = [ yellow ];
+    "internal/rts/packages.go" = [ yellow ];
+    "internal/rts/packages_test.go" = [ yellow ];
+    "internal/rts/reset.go" = [ yellow ];
+    "internal/rts/reset_test.go" = [ yellow ];
+    "internal/rts/rts.go" = [ yellow ];
+    "internal/rts/rts_test.go" = [ yellow ];
     "modules/work/default.nix" = [ yellow ];
     "modules/work/init.sh" = [ yellow ];
     "modules/work/init2.sh" = [ yellow ];

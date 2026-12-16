@@ -1,0 +1,23 @@
+
+  Relocate a home configuration closure out of /nix/store                                                               
+         
+  USAGE  
+         
+    eject HOME [--flags]                          
+            
+  EXAMPLES  
+            
+    eject delacruz@infinity                       
+    eject -n -v delacruz@infinity                 
+    eject -o /opt/nix/_/pinned delacruz@infinity  
+         
+  FLAGS  
+         
+    -n --dry-run  Show what the app would do, and change nothing
+    -h --help     Help for eject
+    -o --output   New prefix of the store paths (default: ~/.nix/_/<commit>)
+    -q --quiet    Show only warnings and errors
+    -v --verbose  Show more log lines (-v for debug, -vv for trace). LOG_LEVEL sets the start level
+    --version     Version for eject
+    -y --yes      Answer yes to every question and do not open a pager (non-interactive mode)
+

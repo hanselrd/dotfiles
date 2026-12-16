@@ -1,0 +1,23 @@
+
+  Update the pinned GitHub revisions and fix fixed-output hashes                                                        
+         
+  USAGE  
+         
+    update [--flags]  
+            
+  EXAMPLES  
+            
+    update            
+    update -n -v      
+    update -N         
+         
+  FLAGS  
+         
+    -n --dry-run          Show what the app would do, and change nothing
+    -h --help             Help for update
+    -q --quiet            Show only warnings and errors
+    -G --skip-git-hashes  Do not update the pinned GitHub revisions
+    -N --skip-nix-hashes  Do not fix fixed-output hashes. Skip the build of every configuration
+    -v --verbose          Show more log lines (-v for debug, -vv for trace). LOG_LEVEL sets the start level
+    --version             Version for update
+
