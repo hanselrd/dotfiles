@@ -28,6 +28,8 @@
       self.modules.home.program-zsh
     ];
 
+    dconf.enable = lib.mkForce false;
+
     nix.settings.sandbox = lib.mkForce false;
 
     home.stateVersion = "26.05";

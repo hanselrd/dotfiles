@@ -9,6 +9,7 @@
         packages = with pkgs; [
           age
           coreutils
+          git
           gnused
           home-manager
           jq

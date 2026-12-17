@@ -333,11 +333,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797294600,
-        "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
+        "lastModified": 1797468427,
+        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
+        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
         "type": "github"
       },
       "original": {
@@ -769,11 +769,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1797423302,
-        "narHash": "sha256-re9lgjY3kjA+q7efTN78pfqsK8EqI8xlKSofFFGDMqw=",
+        "lastModified": 1797467164,
+        "narHash": "sha256-SW1WuPLOY/TfzFOhcydyPzcGwekT41onooF6Mds/5/A=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "e70f34937291c4b1f9df62ea27158f8c81337d85",
+        "rev": "91cb361cba384d7fe631f1f020309306ebb657f4",
         "type": "github"
       },
       "original": {

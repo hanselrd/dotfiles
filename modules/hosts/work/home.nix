@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ self, lib, ... }: {
   modules.home.home-work-delacruz-work = {
     imports = [
       # self.modules.home.integration-agenix
@@ -41,6 +41,8 @@
       self.modules.home.development-python
       self.modules.home.development-shell
     ];
+
+    dconf.enable = lib.mkForce false;
 
     home.stateVersion = "26.11";
   };
@@ -86,6 +88,8 @@
       self.modules.home.development-python
       self.modules.home.development-shell
     ];
+
+    dconf.enable = lib.mkForce false;
 
     home.stateVersion = "26.11";
   };

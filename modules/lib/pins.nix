@@ -38,8 +38,8 @@ in
     asd-ste100 = mkGithubPin {
       owner = "danyuchn";
       repo = "asd-ste100-skill";
-      rev = "c5026c9e262e62bf8c500a46a195a92b2469765f"; # github:danyuchn/asd-ste100-skill/master
-      hash = "sha256-nwIil7/7KejZFNrdsTQwsIMINzglWielqBdRaSBbFAM=";
+      rev = "3ff5599c02129656008d3775dbbb53dba60873f8"; # github:danyuchn/asd-ste100-skill/master
+      hash = "sha256-xUohwk+tf5jZzgi6RKG8/NhC5aKJn3EEqAnHSO9wYAk=";
     };
 
     cc-skills-golang = mkGithubPin {
