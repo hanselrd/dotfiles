@@ -1,24 +1,20 @@
 #!/bin/sh
-# POSIX replacements for tools that are not in POSIX: "readlink -f", "stat", "find -mmin"
-# and "date -d". Load this file with ".".
-# Each function uses only tools and options that POSIX.1-2017 names.
-#
-# Before you load this file, set scripts_dir to the directory that holds "awk".
-# A function keeps its working names in variables with a prefix (rp_, al_, rf_),
-# because POSIX sh has no local variables.
-
 # shellcheck disable=SC2154 # the caller sets scripts_dir
-
-link_target() { # symbolic link -> the text of its target, as written
+# The script must run where only POSIX tools exist, so these functions replace "readlink -f",
+# "stat", "find -mmin" and "date -d".
+# A function keeps its working names in prefixed variables (rp_, al_, rf_), because POSIX sh has no
+# local variables.
+# Reads: scripts_dir.
+link_target() {
   # shellcheck disable=SC2012 # POSIX has no other way to read a link target
   ls -ld -- "$1" | sed 's/^.* -> //'
 }
 
-# Print the absolute path of a file, with each symbolic link resolved.
-# The file does not need to exist. The function resolves the directory part and keeps the name.
-real_path() { # path -> absolute path
+# The file can be missing. Then the function resolves only the directory part.
+real_path() {
   rp_path=$1
   rp_hops=0
+  # 40 is the Linux limit of symbolic links in one path lookup.
   while [ -L "$rp_path" ] && [ "$rp_hops" -lt 40 ]; do
     rp_next=$(link_target "$rp_path")
     case "$rp_next" in
@@ -53,12 +49,10 @@ real_path() { # path -> absolute path
   fi
 }
 
-# Print one line for each file that changed in the last MAX minutes (all files if MAX is empty).
-# MODE "ages" prints "<minutes> <file>". MODE "names" prints only the file.
-# "ls" prints the time of the last change with minute precision, in local time. The awk program
-# compares it with the local time now. To save one call of date, the caller can set
-# ages_now_text to the local time, "YYYY-MM-DD HH:MM".
-list_file_ages() { # MAX, MODE, file... -> one line for each recent file
+# MAX is a number of minutes, or empty for no limit. MODE "ages" prints "<minutes> <file>", and
+# "names" prints the file.
+# The caller can set ages_now_text to "YYYY-MM-DD HH:MM", to skip a call of date.
+list_file_ages() {
   al_max=$1
   al_mode=$2
   shift 2
@@ -69,17 +63,18 @@ list_file_ages() { # MAX, MODE, file... -> one line for each recent file
     -f "$scripts_dir/awk/days-since-epoch.awk" -f "$scripts_dir/awk/file-ages.awk"
 }
 
-file_ages() { # file... -> "<minutes since the last change> <file>", one line for each file
+file_ages() {
   list_file_ages "" ages "$@"
 }
 
-recent_files() { # directory, minutes -> each *.jsonl file there that changed in the last N minutes
+recent_files() {
   rf_minutes=$2
   set -- "$1"/*.jsonl
   [ -e "$1" ] || return 0
   list_file_ages "$rf_minutes" names "$@"
 }
 
-shift_date() { # YYYY-MM-DD, days (a negative number is earlier) -> the date that many days later
+# A negative offset gives an earlier date. Only the evals call this function.
+shift_date() {
   awk -v start_date="$1" -v offset_days="$2" -f "$scripts_dir/awk/days-since-epoch.awk" -f "$scripts_dir/awk/shift-date.awk"
 }

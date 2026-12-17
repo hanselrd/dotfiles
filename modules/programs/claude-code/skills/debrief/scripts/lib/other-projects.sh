@@ -1,16 +1,9 @@
 #!/bin/sh
-# The memories of the other projects, for the memory review. Load this file with ".".
-# The memory review looks for one fact that two projects repeat. The script reads the first lines of
-# each file for the type and the description. It skips the index and the handoffs.
-# It reads other projects and never writes to them.
-#
-# Reads: config_dir, memory_dir, scripts_dir
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
+# The memory review looks for one fact that two projects repeat.
+# Reads: config_dir, memory_dir, scripts_dir.
 max_other_project_lines=200
 
-# Print the memory files of every other project, one for each line.
 list_other_project_files() {
   current_memory_real=$(real_path "$memory_dir")
   for other_memory_dir in "$config_dir"/projects/*/memory; do

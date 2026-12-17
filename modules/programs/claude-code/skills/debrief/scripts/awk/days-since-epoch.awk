@@ -1,5 +1,4 @@
-# Day count of a calendar date, as days since 1970-01-01 (proleptic Gregorian calendar).
-# Other programs load this file with an extra "-f" option.
+# POSIX awk has no date arithmetic, so this is Howard Hinnant's days_from_civil algorithm.
 function days_since_epoch(year, month, day,   era, year_of_era, day_of_year, day_of_era) {
   if (month <= 2) year--
   era = int(year / 400)

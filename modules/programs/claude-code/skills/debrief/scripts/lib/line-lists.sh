@@ -1,9 +1,6 @@
 #!/bin/sh
-# Work with a list of lines held in a shell variable, with no call of another program.
-# Load this file with ".".
-
-# Print the number of lines in a text. An empty text has 0 lines.
-count_lines() { # text -> number
+# These functions call no other program, so a check starts no process.
+count_lines() {
   if [ -z "$1" ]; then
     echo 0
     return 0
@@ -17,8 +14,7 @@ EOF
   echo "$cl_count"
 }
 
-# Succeed when the list has a line that is equal to the item. Give a list with one item for each line.
-list_has_line() { # list, item -> status
+list_has_line() {
   case "
 $1
 " in

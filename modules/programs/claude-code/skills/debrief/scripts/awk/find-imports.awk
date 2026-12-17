@@ -1,7 +1,4 @@
-# Print each "@path" import of a Markdown file, with the "@" removed.
-# Imports inside fenced code blocks and code spans do not count.
-# A token counts as an import when it holds a "/" or ends in ".md".
-
+# A token is an import only when it holds a "/" or ends in ".md", so an @mention does not count.
 /^[[:space:]]*```/ {
   in_fence = !in_fence
   next

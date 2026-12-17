@@ -1,14 +1,10 @@
 #!/bin/sh
-# Facts about the git repository and the branches. Load this file with ".".
-#
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
 # detect_repository reads: PWD, CLAUDE_CODE_PROJECT_DIR_NAME, config_dir.
-# detect_repository sets:  in_git_repo (yes | no), git_toplevel, repo_root, project_key, project_dir.
-# read_git_facts sets:      current_branch, current_branch_slug, default_branch, local_branches, merged_branches.
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
-# Find the repository. All worktrees of one repository share the project directory,
-# so repo_root is the main worktree, not the worktree that holds the working directory.
+# detect_repository sets: in_git_repo (yes | no), git_toplevel, repo_root, project_key, project_dir.
+# read_git_facts sets: current_branch, current_branch_slug, default_branch, local_branches,
+#                      merged_branches.
+# All worktrees of one repository share the project directory, so repo_root is the main worktree.
 detect_repository() {
   in_git_repo=no
   repo_root="$PWD"
@@ -25,13 +21,10 @@ detect_repository() {
   project_dir="$config_dir/projects/$project_key"
 }
 
-# Turn a branch name into a name that is safe in a file name: "feat/a" becomes "feat-a".
-branch_slug() { # branch -> slug
+branch_slug() {
   printf '%s' "$1" | tr '/' '-'
 }
 
-# Print the name of the current branch, or "(detached)".
-# Sets: current_branch, current_branch_slug
 read_current_branch() {
   current_branch=$(git symbolic-ref --short -q HEAD || true)
   if [ -n "$current_branch" ]; then
@@ -43,7 +36,6 @@ read_current_branch() {
   fi
 }
 
-# Print up to 15 changed paths, with the number of changed paths first.
 print_working_tree_status() {
   git status --short | awk '
     NR <= 15 { shown[NR] = $0 }
@@ -78,8 +70,6 @@ print_stash() {
   fi
 }
 
-# Find the default branch: the branch that origin names, or else main or master.
-# Sets: default_branch
 find_default_branch() {
   default_branch=$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2> /dev/null || true)
   default_branch=${default_branch#origin/}
@@ -94,23 +84,19 @@ find_default_branch() {
   done
 }
 
-# Read the local branches, and the branches that the default branch contains.
-# A git ref name has no spaces and no glob characters, so word splitting is safe.
-# Sets: local_branches, default_branch, merged_branches (each as " name name ")
 read_branches() {
-  # shellcheck disable=SC2046
+  # shellcheck disable=SC2046 # a ref name has no spaces and no glob characters
   set -- $(git for-each-ref --format='%(refname:short)' refs/heads)
   local_branches=" $* "
   find_default_branch
   merged_branches=" "
   if [ -n "$default_branch" ]; then
-    # shellcheck disable=SC2046
+    # shellcheck disable=SC2046 # a ref name has no spaces and no glob characters
     set -- $(git branch --merged "$default_branch" --format='%(refname:short)' 2> /dev/null || true)
     merged_branches=" $* "
   fi
 }
 
-# Read the branch facts that the memory scan and the sessions need. Outside git, the slug is "nobranch".
 read_git_facts() {
   current_branch=""
   current_branch_slug="nobranch"

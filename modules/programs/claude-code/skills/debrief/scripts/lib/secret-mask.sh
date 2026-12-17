@@ -1,8 +1,5 @@
 #!/bin/sh
-# Find and hide possible secrets. The script never prints the value of a possible secret.
-# Load this file with ".". It builds its two lists one time, when it loads.
-
-# One pattern for each line, as "name|regular expression".
+# These functions never print the value of a possible secret.
 # The patterns use POSIX basic syntax with no alternation. Then grep and sed read the
 # same list, and the masking works in every sed.
 secret_pattern_table='private-key|-----BEGIN [A-Z ]*PRIVATE KEY-----
@@ -21,9 +18,6 @@ assigned-secret|secret[[:space:]]*[:=][[:space:]]*[^[:space:]`]\{12,\}
 assigned-secret|token[[:space:]]*[:=][[:space:]]*[^[:space:]`]\{12,\}
 assigned-secret|api[_-]\{0,1\}key[[:space:]]*[:=][[:space:]]*[^[:space:]`]\{12,\}'
 
-# Build the two lists that the functions below use.
-#   secret_regex_list   Each regular expression on its own line, for "grep".
-#   secret_mask_script  One "s/<regex>/****/g" command for each line, for "sed".
 build_secret_lists() {
   secret_regex_list=""
   secret_mask_script=""
@@ -43,10 +37,9 @@ EOF
 }
 build_secret_lists
 
-# Print one line for each possible secret in the files, as "possible-secret(<name>): <file>:<line>".
-# The output has no value. Give at least one file.
-find_possible_secrets() { # file... -> one line for each possible secret
+find_possible_secrets() {
   # One grep finds the rare hit. Only a hit starts the second pass, which names each pattern.
+  # grep reads each line of the list as a separate pattern.
   # The file /dev/null makes grep print the file name, also for a single file.
   any_hit=$(grep -n -- "$secret_regex_list" "$@" /dev/null | cut -d: -f1,2 || true)
   [ -n "$any_hit" ] || return 0
@@ -59,6 +52,6 @@ $secret_pattern_table
 EOF
 }
 
-mask_secrets() { # stdin -> stdout, with each possible secret replaced by ****
+mask_secrets() {
   sed "$secret_mask_script"
 }

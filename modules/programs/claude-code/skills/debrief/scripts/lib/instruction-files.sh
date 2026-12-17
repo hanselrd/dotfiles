@@ -1,30 +1,18 @@
 #!/bin/sh
-# Facts about the instruction files: CLAUDE.md, CLAUDE.local.md, AGENTS.md and the rule files.
-# Load this file with ".".
-#
-# Claude Code loads CLAUDE.md and CLAUDE.local.md from the working directory and from every
-# parent directory except "/". It reads AGENTS.md in two cases.
-#   Case 1: those directories have no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md.
-#           The user file does not count.
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
+# Claude Code loads CLAUDE.md and CLAUDE.local.md from the working directory and each parent
+# directory except "/".
+# It loads AGENTS.md in two cases.
+#   Case 1: those directories have no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md. The user file
+#           does not count.
 #   Case 2: a loaded file imports AGENTS.md ("@path") or links to it.
-# Imports inside code spans and fenced blocks do not count. The script follows imports up
-# to four hops. Files below the working directory are "nested". They load only when Claude
-# works in that subtree, so the script only lists them.
-#
-# The layers, from the most general to the most specific: managed, user, project, local and
-# subdirectory. A file above the git root has the layer "outside".
-#
-# Reads: config_dir, managed_dir, literal_tilde, in_git_repo, git_toplevel, scripts_dir.
-# Sets in print_instructions_section: git_root_real.
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
+# Imports inside code spans and fenced blocks do not count.
+# Files below the working directory are "nested". They load only when Claude works in that subtree,
+# so the script only lists them.
+# Reads: config_dir, managed_dir, literal_tilde, in_git_repo, git_toplevel, scripts_dir, HOME.
 max_import_hops=4
 
-# --- Classify a file ---
-
-# Sets: instruction_kind (rule | agents | local | claude)
-classify_instruction_kind() { # file
+classify_instruction_kind() {
   case "$1" in
   */rules/*.md)
     case "$1" in
@@ -42,9 +30,8 @@ classify_instruction_kind() { # file
   esac
 }
 
-# Sets: instruction_layer (managed | user | project | local | subdirectory | outside)
 # Call classify_instruction_kind for the same file first.
-classify_instruction_layer() { # file
+classify_instruction_layer() {
   case "$1" in
   "$managed_dir"/CLAUDE.md)
     instruction_layer=managed
@@ -69,15 +56,13 @@ classify_instruction_layer() { # file
   fi
 }
 
-classify_instruction_file() { # file -> sets instruction_kind and instruction_layer
+classify_instruction_file() {
   classify_instruction_kind "$1"
   classify_instruction_layer "$1"
 }
 
-# Claude Code edits the real file behind a link. A file is read-only when that file is in
-# the Nix store, in a managed directory, or without write permission.
-# Sets: file_writable (yes | no), file_readonly_reason (none | managed | nix-store | permission).
-check_file_write_state() { # real path, layer
+# Claude Code edits the real file behind a link, so give this function the real path.
+check_file_write_state() {
   file_writable=no
   file_readonly_reason=none
   if [ "$2" = "managed" ]; then
@@ -92,10 +77,7 @@ check_file_write_state() { # real path, layer
   esac
 }
 
-# --- Read a file ---
-
-# Succeed when each line that is not blank is an "@path" import, and the file has one such line.
-file_only_imports() { # file
+file_only_imports() {
   found_import=no
   while IFS= read -r line || [ -n "$line" ]; do
     trimmed=${line#"${line%%[![:space:]]*}"}
@@ -110,8 +92,7 @@ file_only_imports() { # file
   [ "$found_import" = yes ]
 }
 
-# Succeed when the frontmatter of a rule file has a "paths:" key. Then the rule loads only for matching files.
-rule_file_has_paths_key() { # file
+rule_file_has_paths_key() {
   on_first_line=yes
   while IFS= read -r line || [ -n "$line" ]; do
     if [ "$on_first_line" = yes ]; then
@@ -127,8 +108,7 @@ rule_file_has_paths_key() { # file
   return 1
 }
 
-# Print the resolved path of each "@path" import of a file, one for each line.
-imports_of() { # file
+imports_of() {
   import_directory=${1%/*}
   awk -f "$scripts_dir/awk/find-imports.awk" "$1" | while IFS= read -r import_path; do
     case "$import_path" in
@@ -140,9 +120,7 @@ imports_of() { # file
   done || true
 }
 
-# Remember the imports of a file, so that later steps do not read the file again.
-# Sets: import_cache (one "<file>|<import>" for each line)
-cache_imports_of() { # file
+cache_imports_of() {
   cached_imports=$(imports_of "$1")
   while IFS= read -r cached_import; do
     if [ -n "$cached_import" ]; then
@@ -154,8 +132,7 @@ $cached_imports
 EOF
 }
 
-# Print the imports that cache_imports_of remembered for a file.
-cached_imports_of() { # file
+cached_imports_of() {
   while IFS='|' read -r cached_file cached_import; do
     if [ "$cached_file" = "$1" ]; then printf '%s\n' "$cached_import"; fi
   done << EOF
@@ -164,8 +141,7 @@ EOF
   return 0
 }
 
-# Print every file that the start files import, within four hops.
-find_imported_files() { # start files, one for each line
+find_imported_files() {
   frontier=$1
   imported_files=""
   hop=0
@@ -193,9 +169,8 @@ EOF
   printf '%s' "$imported_files"
 }
 
-# Follow an import-only file down to the files that hold text. A file that closes a cycle
-# counts as a final file.
-print_import_leaves() { # file, chain so far, hops so far -> "<final file>|<chain>", one for each final file
+# Each output line is "<final file>|<chain>". A file that closes a cycle is a final file.
+print_import_leaves() {
   leaves_chain=$2
   leaves_hops=$3
   imports_of "$1" | while IFS= read -r imported; do
@@ -204,6 +179,7 @@ print_import_leaves() { # file, chain so far, hops so far -> "<final file>|<chai
     *) closes_cycle=no ;;
     esac
     if [ -f "$imported" ] && [ "$leaves_hops" -lt "$max_import_hops" ] && [ "$closes_cycle" = no ] && file_only_imports "$imported"; then
+      # The subshell keeps leaves_chain and leaves_hops, because sh has no local variables.
       (print_import_leaves "$imported" "$leaves_chain > $imported" $((leaves_hops + 1)))
     else
       printf '%s|%s\n' "$imported" "$leaves_chain"
@@ -211,16 +187,13 @@ print_import_leaves() { # file, chain so far, hops so far -> "<final file>|<chai
   done
 }
 
-# --- Find the files ---
-
-add_candidate_if_new() { # file
+add_candidate_if_new() {
   if [ -f "$1" ] && ! list_has_line "$candidate_files" "$1"; then
     candidate_files="$candidate_files$1
 "
   fi
 }
 
-# Find the files of the working directory and of each parent directory.
 find_files_up_the_tree() {
   directory=$working_directory
   while [ "$directory" != "/" ]; do
@@ -232,7 +205,6 @@ find_files_up_the_tree() {
   done
 }
 
-# The managed file, the user files and the rule files do not depend on the working directory.
 find_files_at_fixed_places() {
   for fixed_file in "$managed_dir/CLAUDE.md" "$config_dir/CLAUDE.md" "$HOME/.claude/CLAUDE.md"; do
     add_candidate_if_new "$fixed_file"
@@ -248,10 +220,6 @@ EOF
   done
 }
 
-# --- Decide what loads ---
-
-# Read each file one time, and find what the loaded files import.
-# Sets: has_claude_file (yes | no), loaded_start_files, loaded_start_real_paths, imported_real_paths
 prepare_load_decisions() {
   has_claude_file=no
   loaded_start_files=""
@@ -276,9 +244,8 @@ EOF
   imported_real_paths=$(find_imported_files "$loaded_start_files")
 }
 
-# Decide if the file loads, and why. AGENTS.md loads only in the cases in the header of this file.
-# Sets: file_loaded (yes | no | conditional), file_load_reason, rule_paths_field
-decide_if_loaded() { # file, real path
+# AGENTS.md loads only in the cases in the header of this file.
+decide_if_loaded() {
   file_loaded=yes
   file_load_reason=always
   rule_paths_field=""
@@ -297,15 +264,14 @@ decide_if_loaded() { # file, real path
     if rule_file_has_paths_key "$1"; then rule_has_paths="yes"; else rule_has_paths="no"; fi
     rule_paths_field=" paths=$rule_has_paths"
     if [ "$rule_has_paths" = "yes" ]; then
+      # Claude Code loads a rule with a paths key only for matching files.
       file_loaded=conditional
       file_load_reason=paths
     fi
   fi
 }
 
-# --- Print ---
-
-print_import_targets() { # file, layer
+print_import_targets() {
   import_leaves=$(print_import_leaves "$1" "$1" 0)
   while IFS='|' read -r target_path import_chain; do
     [ -n "$target_path" ] || continue
@@ -321,7 +287,7 @@ $import_leaves
 EOF
 }
 
-print_instruction_file() { # file
+print_instruction_file() {
   real=$(real_path "$1")
   classify_instruction_file "$1"
   decide_if_loaded "$1" "$real"

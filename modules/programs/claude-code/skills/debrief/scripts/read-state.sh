@@ -1,27 +1,6 @@
 #!/bin/sh
-# Read-only facts for /debrief. Usage: sh read-state.sh [--command COMMAND] [--session ID] [MEMORY-DIR]
-#
-# With a memory-dir argument, auto memory is on and the caller gives the directory.
-# With no argument, auto memory is off and the script finds the directory.
-# The script prints only the sections that the command uses.
-# The script never writes a file. It never prints the value of a possible secret.
-# It masks each possible secret in the memory bodies and in the transcript text.
-#
-# This file chooses the sections and prints them in order. The work is in these files:
-#   lib/posix-compat.sh      POSIX replacements for tools that are not in POSIX.
-#   lib/line-lists.sh        Count the lines of a list, and search a list.
-#   lib/secret-mask.sh       Find and hide possible secrets.
-#   lib/git-state.sh         The repository, the branches and the GIT section.
-#   lib/auto-memory.sh       The state of auto memory, the memory directory and the STATE section.
-#   lib/sessions.sh          The active sessions, the current session and the SESSIONS section.
-#   lib/memory-files.sh      The memory files: INDEX, MEMORIES, HANDOFFS, INVENTORY, FLAGS and BODIES.
-#   lib/transcript.sh        The TRANSCRIPT section.
-#   lib/instruction-files.sh The INSTRUCTIONS section.
-#   lib/other-projects.sh    The OTHER_PROJECTS section.
-#   awk/*.awk and jq/*.jq    The programs that read the memory files and the transcript.
-#
-# The files in lib share their facts in shell variables, because POSIX sh has no other way
-# to share them. The header of each file names the variables that it reads and sets.
+# The script never writes a file and never prints the value of a possible secret.
+# The files in lib share their facts in shell variables, because POSIX sh has no other way.
 set -eu
 
 LC_ALL=C.UTF-8
@@ -32,8 +11,7 @@ case "$0" in
 */*) ;;
 *) scripts_dir=. ;;
 esac
-# The next lines read the files in lib. Their variables come from this file and from each other.
-# shellcheck disable=SC2154,SC2034
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
 {
   # shellcheck source-path=SCRIPTDIR source=lib/posix-compat.sh
   . "$scripts_dir/lib/posix-compat.sh"
@@ -73,8 +51,6 @@ Without it, auto memory is off and the script finds the directory itself.
 EOF
 }
 
-# Read the options.
-# Sets: command_name, requested_session_id, memory_dir_argument
 parse_options() {
   command_name=debrief
   requested_session_id=""
@@ -124,9 +100,6 @@ parse_options() {
   memory_dir_argument=${1:-}
 }
 
-# Choose the sections that the command prints.
-# Sets: want_index, want_memories, want_flags, want_instructions, want_bodies,
-#       want_inventory, want_transcript, want_others (each yes | no)
 choose_sections() {
   want_index=no
   want_memories=no
@@ -159,16 +132,17 @@ choose_sections() {
   esac
 }
 
-# Set the facts that every section uses.
-# Sets: now_text, today, ages_now_text, config_dir, managed_dir, literal_tilde
 read_environment() {
   now_text=$(date '+%Y-%m-%d %H:%M')
   today=${now_text%% *}
-  ages_now_text=$now_text # posix-compat.sh reads it, to save one call of date
+  # list_file_ages reads this copy of now_text, so that it skips a second call of date.
+  ages_now_text=$now_text
   config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-  # The directory of the managed (policy) files. DEBRIEF_MANAGED_DIR is a hook for the tests.
+  # DEBRIEF_MANAGED_DIR lets the tests replace the managed (policy) directory.
   managed_dir="${DEBRIEF_MANAGED_DIR:-/etc/claude-code}"
-  literal_tilde='~' # to match a "~/" prefix
+  # An unquoted ~ in a pattern expands to $HOME, so the scripts match a literal ~ with this
+  # variable.
+  literal_tilde='~'
 }
 
 print_memory_sections() {

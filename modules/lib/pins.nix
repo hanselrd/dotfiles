@@ -73,8 +73,8 @@ in
     mattpocock-skills = mkGithubPin {
       owner = "mattpocock";
       repo = "skills";
-      rev = "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3"; # github:mattpocock/skills/main
-      hash = "sha256-V1gRjNynwS7h9vvNZFKvV4q9OqxQ4WM87QyYiLeGOP8=";
+      rev = "61703f8f71d668e40369940cc95e0d758d02e67b"; # github:mattpocock/skills/main
+      hash = "sha256-DyMKTrOgl2y2Zzw8jMeSJmXpaeDROrUUjrPlN+H3fsM=";
     };
 
     mode-indicator = mkGithubPin {

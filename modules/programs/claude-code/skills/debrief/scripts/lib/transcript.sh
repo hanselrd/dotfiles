@@ -1,25 +1,20 @@
 #!/bin/sh
-# The user messages from before the last compaction. Load this file with ".".
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
 # After a compaction, the summary can miss early corrections. The transcript file keeps every
-# message. The script reads the current session only.
-#
-# Reads: transcript_file, scripts_dir
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
+# message.
+# Reads: transcript_file, scripts_dir.
 max_messages_shown=120
 max_message_characters=300
 
-# Print the number of the last line that marks a compaction, or nothing.
-find_compaction_line() { # transcript file -> line number
+find_compaction_line() {
   last_marker=$(grep -n '"subtype":"compact_boundary"' "$1" | tail -n 1 || true)
   printf '%s\n' "${last_marker%%:*}"
 }
 
-# Print each user message from before a line, with each possible secret masked.
-# The sed call keeps only the lines that can be user messages. This is a safe filter, because
-# jq repeats the check. It saves most of the time, because most lines are replies of the assistant.
-print_messages_before() { # transcript file, line number
+# The sed call keeps only the lines that can be user messages, because most lines are assistant
+# replies.
+# This filter is safe, because jq repeats the check.
+print_messages_before() {
   sed -n -e "$2 q" -e '/"type":"user"/p' "$1" |
     jq -rR -f "$scripts_dir/jq/user-messages.jq" 2> /dev/null |
     mask_secrets || true

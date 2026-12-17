@@ -1,23 +1,16 @@
 #!/bin/sh
-# Facts about auto memory: if it is on, why it is off, and where the memory directory is.
-# Load this file with ".".
-#
-# Reads:  memory_dir_argument, config_dir, managed_dir, repo_root, project_dir, literal_tilde.
-# Sets:   auto_memory_state (on | off), auto_memory_off_reason, memory_dir, memory_dir_exists (yes | no),
-#         memory_store (existing | empty | missing), setting_file_line.
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
-# Print an environment value as Claude Code reads it: in lower case and with no spaces.
-normalize_env_flag() { # text -> text
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
+# Reads: memory_dir_argument, config_dir, managed_dir, repo_root, project_dir, literal_tilde.
+# Sets: auto_memory_state (on | off), auto_memory_off_reason, memory_dir, memory_dir_exists (yes |
+#       no),
+#       memory_store (existing | empty | missing), setting_file_line.
+normalize_env_flag() {
   [ -n "$1" ] || return 0
   printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d ' '
 }
 
-# Read autoMemoryEnabled and autoMemoryDirectory from the settings files.
-# Claude Code merges the files. A later file wins, and the managed file is last.
+# Claude Code merges the settings files. A later file wins, and the managed file is last.
 # It ignores autoMemoryDirectory in the project file that the repository holds.
-# Sets: setting_enabled, setting_enabled_file, setting_memory_dir
 read_auto_memory_settings() {
   setting_enabled=""
   setting_enabled_file=""
@@ -47,12 +40,11 @@ EOF
   esac
 }
 
-# Find why auto memory is off. Claude Code reads these environment values as true.
-# Sets: auto_memory_off_reason
 find_auto_memory_off_reason() {
   auto_memory_off_reason=""
   disable_flag=$(normalize_env_flag "${CLAUDE_CODE_DISABLE_AUTO_MEMORY:-}")
   simple_flag=$(normalize_env_flag "${CLAUDE_CODE_SIMPLE:-}")
+  # Claude Code reads these environment values as true.
   case "$disable_flag" in
   1 | true | yes | on) auto_memory_off_reason="env CLAUDE_CODE_DISABLE_AUTO_MEMORY=$CLAUDE_CODE_DISABLE_AUTO_MEMORY" ;;
   esac
@@ -69,11 +61,10 @@ find_auto_memory_off_reason() {
   fi
 }
 
-# Describe the file that holds autoMemoryEnabled. Tell if it links into the Nix store, because Claude Code cannot write there.
-# Sets: setting_file_line
 describe_setting_file() {
   setting_file_line=""
   [ -n "$setting_enabled_file" ] || return 0
+  # Claude Code cannot write through a link into the Nix store.
   points_into_nix_store="no"
   if [ -L "$setting_enabled_file" ]; then
     case "$(real_path "$setting_enabled_file")" in
@@ -83,8 +74,6 @@ describe_setting_file() {
   setting_file_line="setting_file: $setting_enabled_file (autoMemoryEnabled=$setting_enabled, symlink_into_nix_store=$points_into_nix_store)"
 }
 
-# Tell if the memory directory holds memory files already.
-# Sets: memory_dir_exists, memory_store
 classify_memory_store() {
   memory_dir_exists=no
   memory_store="missing"
@@ -99,8 +88,6 @@ classify_memory_store() {
   done
 }
 
-# With a memory directory argument, auto memory is on and the caller names the directory.
-# Without it, auto memory is off and the script finds the directory itself.
 detect_auto_memory() {
   auto_memory_off_reason=""
   setting_file_line=""

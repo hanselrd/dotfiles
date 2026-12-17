@@ -1,26 +1,16 @@
 #!/bin/sh
-# Facts about the Claude Code sessions of this project. Load this file with ".".
-# All sessions of one repository share the transcript directory and the memory directory.
-#
-# A session is active when its Claude Code process runs now. Claude Code keeps one file for
-# each running session in "$config_dir/sessions". The process must exist, and its start time
-# must match the file, so a reused pid does not count.
-# If no file in that registry names a running process, the script guesses. Then a session
-# is active when its transcript changed in the last 30 minutes. The user can have closed
-# such a session, so the output says "liveness: guessed".
-#
-# Reads: project_dir, config_dir, requested_session_id, current_branch_slug, memory_dir_exists.
-# Sets:  liveness, active_session_files, active_session_count, live_status_table,
-#        session_id, session_id_note, transcript_file, other_session_count, other_session_lines,
-#        active_slugs.
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
+# Claude Code keeps one registry file for each running session in "$config_dir/sessions".
+# The start-time match prevents a false match on a reused pid.
+# Without a matching registry file, the script guesses from the transcript age. The guess can
+# include a closed session.
+# Reads: project_dir, config_dir, requested_session_id, current_branch_slug.
+# Sets: liveness, active_session_files, active_session_count, live_status_table,
+#       session_id, session_id_note, transcript_file, other_session_count, other_session_lines,
+#       active_slugs.
 guessed_activity_minutes=30
 
-# Read the fields of one registry file.
-# Sets: entry_pid, entry_session_id, entry_start_time, entry_status
-read_registry_entry() { # registry file -> sets the entry_* variables
+read_registry_entry() {
   entry_pid=""
   entry_session_id=""
   entry_start_time=""
@@ -44,21 +34,19 @@ $registry_fields
 EOF
 }
 
-# Succeed when the process runs, and (if the registry gives a start time) when it started at that time.
-# Field 22 of the stat file is the start time. Cut the name field first: it can hold spaces.
-process_matches_registry() { # pid, start time from the registry
+process_matches_registry() {
   kill -s 0 "$1" 2> /dev/null || return 1
   expected_start=$2
   [ -n "$expected_start" ] && [ -r "/proc/$1/stat" ] || return 0
   IFS= read -r stat_line 2> /dev/null < "/proc/$1/stat" || return 1
-  # The 20th field after the name field is the start time.
+  # Field 22 of the stat file is the start time. The name field can hold spaces, so cut through ") "
+  # first.
+  # Then the start time is field 20.
   # shellcheck disable=SC2086 # split the text into fields on purpose
   set -- ${stat_line##*) }
   [ "${20:-}" = "$expected_start" ]
 }
 
-# Find the sessions that run now.
-# Sets: liveness, live_status_table (one "<id> <status>" for each line), active_session_files, active_session_count
 find_active_sessions() {
   liveness="guessed"
   live_status_table=""
@@ -87,21 +75,19 @@ find_active_sessions() {
   active_session_count=$(count_lines "$active_session_files")
 }
 
-# Find the current session. The caller gives the id. Without a usable id, the newest
-# transcript is the guess. With two active sessions or more, the newest transcript can
-# belong to another session, so the script makes no guess.
-# Sets: session_id, session_id_note, transcript_file
 pick_current_session() {
   session_id=""
   session_id_note="unknown"
   transcript_file=""
+  # An unexpanded placeholder or a path is not a session id.
   case "$requested_session_id" in
-  *[!A-Za-z0-9_-]*) requested_session_id="" ;; # an unexpanded placeholder or a path
+  *[!A-Za-z0-9_-]*) requested_session_id="" ;;
   esac
   if [ -n "$requested_session_id" ] && [ -f "$project_dir/$requested_session_id.jsonl" ]; then
     session_id=$requested_session_id
     session_id_note="given"
   elif [ "$active_session_count" -ge 2 ]; then
+    # With two active sessions or more, the newest transcript can belong to another session.
     session_id_note="$active_session_count active sessions, no guess"
   else
     # shellcheck disable=SC2012 # transcript names are UUIDs, so ls is safe
@@ -115,8 +101,7 @@ pick_current_session() {
   if [ -n "$session_id" ]; then transcript_file="$project_dir/$session_id.jsonl"; fi
 }
 
-# Print the status that the registry gives for a session, or nothing.
-lookup_live_status() { # session id -> status
+lookup_live_status() {
   while IFS=' ' read -r status_session_id status_text; do
     if [ "$status_session_id" = "$1" ]; then
       printf '%s\n' "$status_text"
@@ -128,8 +113,7 @@ EOF
   return 0
 }
 
-# Print the minutes since the last change of a file, from the lines of file_ages.
-lookup_file_age() { # file, "<minutes> <file>" lines -> minutes
+lookup_file_age() {
   while IFS= read -r age_line; do
     if [ "${age_line#* }" = "$1" ]; then
       printf '%s\n' "${age_line%% *}"
@@ -141,9 +125,7 @@ EOF
   return 0
 }
 
-# Read the branch and the working directory from the last lines of a transcript.
-# Sets: other_branch, other_cwd (empty when the transcript has none)
-read_transcript_branch_and_cwd() { # transcript file
+read_transcript_branch_and_cwd() {
   other_branch=""
   other_cwd=""
   # The "h" and "g" commands restore the line, because each "s" command changes it.
@@ -162,9 +144,7 @@ $recent_facts
 EOF
 }
 
-# Describe each active session except the current one.
-# If the current session is unknown, the list has every active session, and it can include this one.
-# Sets: other_session_count, other_session_lines, active_slugs (" slug slug ")
+# If the current session is unknown, the list can include it.
 find_other_sessions() {
   other_session_count=0
   other_session_lines=""

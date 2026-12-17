@@ -1,20 +1,12 @@
 #!/bin/sh
-# Facts about the memory files: the index, the files, the handoffs, the inventory,
-# the flags and the bodies. Load this file with ".".
-#
-# One awk pass (awk/scan-memory-files.awk) reads all files. scan_memory_files splits its
-# result into the scan_* variables. Each print_*_section function then prints from them.
-#
+# shellcheck disable=SC2154,SC2034 # the files in lib read and set variables across files
 # Reads: command_name, memory_dir, memory_dir_exists, session_id, session_id_note, today,
 #        in_git_repo, current_branch_slug, default_branch, local_branches, merged_branches,
 #        active_slugs, want_* (which sections the command prints), scripts_dir.
-# Sets:  scan_index_line_count, scan_index_problems, scan_file_lines, scan_flag_lines,
-#        scan_inventory_lines, scan_inventory_count, scan_handoff_lines, scan_issue_count.
-
-# shellcheck disable=SC2154,SC2034 # the files in lib share their facts in variables: the header names them
-
-# Split the output of the awk scan by tag. Each scan_* variable keeps its lines with a newline at the end.
-split_scan_output() { # scan output
+# Sets: scan_index_line_count, scan_index_problems, scan_file_lines, scan_flag_lines,
+#       scan_inventory_lines, scan_inventory_count, scan_handoff_lines, scan_issue_count.
+# Each scan_* variable ends each line with a newline, so the callers print it with printf '%s'.
+split_scan_output() {
   scan_index_line_count=""
   scan_index_problems=""
   scan_file_lines=""
@@ -56,7 +48,6 @@ $1
 EOF
 }
 
-# Print the names of the memory files, as " a.md b.md ".
 list_memory_file_names() {
   memory_file_names=" "
   for memory_file in "$memory_dir"/*.md; do
@@ -64,7 +55,6 @@ list_memory_file_names() {
   done
 }
 
-# Run the awk scan. "pickup" reads only the handoffs. Every other command reads each file.
 scan_memory_files() {
   split_scan_output ""
   [ "$memory_dir_exists" = yes ] || return 0
@@ -118,11 +108,10 @@ print_handoffs_section() {
   else
     echo "none"
   fi
-  # The issue count is a free result of the scan. The hint line of the skill uses it.
+  # HANDOFFS prints in every mode, so the memory hint of the skill reads the issue count here.
   echo "memory_issues: $scan_issue_count"
 }
 
-# One numbered line for each memory, for the memory review.
 print_inventory_section() {
   echo
   echo "== INVENTORY =="
@@ -135,7 +124,6 @@ print_inventory_section() {
   printf '%s' "$scan_inventory_lines"
 }
 
-# The format problems that the scan found, and each possible secret.
 print_flags_section() {
   echo
   echo "== FLAGS =="
@@ -155,7 +143,6 @@ print_flags_section() {
   fi
 }
 
-# The first 200 lines of each memory file, for the memory review. Each possible secret shows as ****.
 print_bodies_section() {
   echo
   echo "== BODIES =="
