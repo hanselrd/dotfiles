@@ -13,8 +13,8 @@
         pain-control
         {
           plugin = mode-indicator.overrideAttrs {
-            version = self.lib.pins.mode-indicator.rev;
-            src = self.lib.pins.mode-indicator.outPath;
+            version = self.lib.pins.tmux-mode-indicator.rev;
+            src = self.lib.pins.tmux-mode-indicator.outPath;
           };
           extraConfig = with config.lib.stylix.colors.withHashtag; ''
             set -g @mode_indicator_prefix_mode_style "fg=${base01},bg=${bright-red}"
@@ -48,8 +48,8 @@
         }
         {
           plugin = online-status.overrideAttrs {
-            version = self.lib.pins.online-status.rev;
-            src = self.lib.pins.online-status.outPath;
+            version = self.lib.pins.tmux-online-status.rev;
+            src = self.lib.pins.tmux-online-status.outPath;
           };
           extraConfig = with config.lib.stylix.colors.withHashtag; ''
             set -g @online_icon "#[fg=${base01},bg=${bright-green}] ONLN #[default]"
