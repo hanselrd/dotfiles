@@ -807,11 +807,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1797467164,
-        "narHash": "sha256-SW1WuPLOY/TfzFOhcydyPzcGwekT41onooF6Mds/5/A=",
+        "lastModified": 1797639948,
+        "narHash": "sha256-Bc7vORtZpp8N4iLAgAnebBNOxWv3vNm7TshzNVEhBuc=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "91cb361cba384d7fe631f1f020309306ebb657f4",
+        "rev": "040be05efa74c910a69f1a0a48b647c98a48e5fa",
         "type": "github"
       },
       "original": {

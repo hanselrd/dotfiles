@@ -258,8 +258,8 @@
         };
       };
 
-      programs.bash.initExtra = lib.mkAfter poshContext;
+      programs.bash.initExtra = lib.mkOrder 1500 poshContext;
 
-      programs.zsh.initContent = lib.mkAfter poshContext;
+      programs.zsh.initContent = lib.mkOrder 1500 poshContext;
     };
 }

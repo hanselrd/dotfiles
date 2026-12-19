@@ -182,7 +182,6 @@ in
 
             TERMINAL = "alacritty";
 
-            HISTTIMEFORMAT = "${self.lib.timeFormat}  ";
             # LD_LIBRARY_PATH = "$LD_LIBRARY_PATH\${LD_LIBRARY_PATH:+:}${pkgs.sssd}/lib";
           };
         })

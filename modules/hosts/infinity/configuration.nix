@@ -23,9 +23,9 @@
 
       # self.modules.nixos.desktop-hyprland
       # self.modules.nixos.desktop-kde
+      # self.modules.nixos.program-zsh
       self.modules.nixos.program-fuse
       self.modules.nixos.program-nix-ld
-      self.modules.nixos.program-zsh
 
       # self.modules.nixos.service-cockpit
       # self.modules.nixos.service-xrdp

@@ -25,8 +25,22 @@
                 #   "line" = "";
                 # };
               };
+              historySubstringSearch = {
+                enable = true;
+                searchUpKey = [
+                  "^[[A"
+                  "^[OA"
+                ];
+                searchDownKey = [
+                  "^[[B"
+                  "^[OB"
+                ];
+              };
               history = {
+                size = 50000;
+                save = 100000;
                 expireDuplicatesFirst = true;
+                extended = true;
               };
               # plugins = with pkgs; [
               #   {
