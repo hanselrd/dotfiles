@@ -7,7 +7,7 @@
     in
     {
       update = self.lib.mkApp (
-        pkgs.writePosixShellApplication {
+        pkgs.hanselrd.writePosixShellApplication {
           name = "update";
           runtimeInputs = with pkgs; [
             go
@@ -38,7 +38,7 @@
       eject = self.lib.mkApp' dotfiles "eject";
 
       all = self.lib.mkApp (
-        pkgs.writePosixShellApplication {
+        pkgs.hanselrd.writePosixShellApplication {
           name = "all";
           runtimeInputs = with pkgs; [ nix ];
           text = ''

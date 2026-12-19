@@ -8,7 +8,7 @@
       dotfiles = pkgs.buildGoModule {
         name = "dotfiles";
         src = self.outPath;
-        vendorHash = "sha256-Di+Q2tsV8zqcyrqIB1QY31xpZFaMzfaaLZvOa0ug/nI=";
+        vendorHash = "sha256-fuBWeoAyADqSTk1qjPkQa5zfoxq61JkY/ATrvf5ctYA=";
         subPackages = [ "cmd/..." ];
         env.CGO_ENABLED = "0";
         goSum = self.outPath + "/go.sum";
@@ -25,7 +25,7 @@
         if lib.readFile (self.outPath + "/secrets/go.mod") != "" then
           dotfiles.overrideAttrs {
             name = "dotfiles-with-secrets";
-            vendorHash = "sha256-duZK5NmAwRjILoisABrs1AvCpI+CeqTHIhlT2PrMDX8=";
+            vendorHash = "sha256-nhejI9GC9FLrRHu+75I1luq+a1Wd+MPCAE4J3eTghbU=";
             proxyVendor = true;
             modRoot = "secrets";
             goSum = self.outPath + "/secrets/go.sum";

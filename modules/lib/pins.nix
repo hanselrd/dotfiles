@@ -52,8 +52,8 @@ in
     claude-plugins-official = mkGitHubPin {
       owner = "anthropics";
       repo = "claude-plugins-official";
-      rev = "03ee161f621d745fa84a4b88e935cebdbf446fd3"; # github:anthropics/claude-plugins-official/main
-      hash = "sha256-IYhim1zZ51UyX1V6xh3IO+0Sb1Tnh3kYG3VgPkxyTWY=";
+      rev = "c9308d8f85c0dd11919e9c9620743e5246980241"; # github:anthropics/claude-plugins-official/main
+      hash = "sha256-URuxIAZKCaFV7MkCvO2aEQgp2JZGwfwFx2S6+on+L1Y=";
     };
 
     humanizer = mkGitHubPin {
@@ -73,8 +73,15 @@ in
     mattpocock-skills = mkGitHubPin {
       owner = "mattpocock";
       repo = "skills";
-      rev = "61703f8f71d668e40369940cc95e0d758d02e67b"; # github:mattpocock/skills/main
-      hash = "sha256-DyMKTrOgl2y2Zzw8jMeSJmXpaeDROrUUjrPlN+H3fsM=";
+      rev = "349eb107553f051004ac8fb48323ba4e0e804193"; # github:mattpocock/skills/main
+      hash = "sha256-AdSZJFKVA7LC1TxjZKWIi0aZ9W40ix2ASPqNGZmC5XM=";
+    };
+
+    mini-nvim = mkGitHubPin {
+      owner = "nvim-mini";
+      repo = "mini.nvim";
+      rev = "80d2d163b8bb585a60ff580e86eb5b30ada162de"; # github:nvim-mini/mini.nvim/v0.19.0
+      hash = "sha256-gNo7kIfRKtPPrehBPpp+7AV4pojbH+CgcQ0o400aEHk=";
     };
 
     superpowers = mkGitHubPin {

@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ ... }: {
   modules.home.program-lldb = { config, pkgs, ... }: {
     home.packages = with pkgs; [ lldb ];
 
@@ -12,8 +12,7 @@
         settings set prompt-ansi-prefix ""
         settings set prompt-ansi-suffix ""
         settings set prompt ${
-          self.lib.pastelText {
-            inherit pkgs;
+          pkgs.hanselrd.pastelText {
             fgColor = bright-red;
             bold = true;
             escapeStyle = "hex";

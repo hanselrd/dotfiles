@@ -5,7 +5,11 @@
         enable = true;
         plugins = with pkgs.vimPlugins; [
           git-blame-nvim
-          mini-nvim
+          # mini-nvim
+          (mini-nvim.overrideAttrs {
+            version = self.lib.pins.mini-nvim.rev;
+            src = self.lib.pins.mini-nvim.outPath;
+          })
           nvim-lspconfig
           nvim-treesitter-context
           nvim-treesitter.withAllGrammars

@@ -47,9 +47,7 @@ let
     "internal/rts/reset_test.go" = [ yellow ];
     "internal/rts/rts.go" = [ yellow ];
     "internal/rts/rts_test.go" = [ yellow ];
-    "modules/work/default.nix" = [ yellow ];
-    "modules/work/init.sh" = [ yellow ];
-    "modules/work/init2.sh" = [ yellow ];
+    "modules/work.nix" = [ yellow ];
     "work-email" = [ yellow ];
     "work-glab-host" = [ yellow ];
     "work-glab-token" = [ yellow ];

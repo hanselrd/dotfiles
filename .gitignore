@@ -4,5 +4,6 @@
 # !/secrets/**/
 # !/secrets/**/*.age
 
+/.pre-commit-config.yaml
 _build
 dist*

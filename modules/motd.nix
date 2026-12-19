@@ -12,36 +12,31 @@
       in
       {
         users.motd = with config.lib.stylix.colors.withHashtag; ''
-          ${self.lib.pastelText
+          ${pkgs.hanselrd.pastelText
             {
-              inherit pkgs;
               fgColor = bright-blue;
               bold = true;
             }
             (
-              self.lib.bannerText {
-                inherit pkgs;
+              pkgs.hanselrd.bannerText {
                 font = "small";
               } "hanselrd"
             )
           }
-          ${self.lib.pastelText
+          ${pkgs.hanselrd.pastelText
             {
-              inherit pkgs;
               fgColor = "gray";
               bold = true;
             }
             (
-              self.lib.bannerText {
-                inherit pkgs;
+              pkgs.hanselrd.bannerText {
                 font = "mini";
               } networking.fqdnOrHostName
             )
           }
 
-          ${self.lib.pastelText
+          ${pkgs.hanselrd.pastelText
             {
-              inherit pkgs;
               fgColor = bright-red;
               bold = true;
             }
@@ -56,62 +51,53 @@
           }
 
           ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = "gray";
               bold = true;
             } "${networking.fqdnOrHostName}"
           }: rev: ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-green;
               bold = true;
             } system.configurationRevision
           } @ ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-magenta;
               bold = true;
-            } (self.lib.currentTimePretty { inherit pkgs; } time.timeZone)
+            } (pkgs.hanselrd.currentTimePretty time.timeZone)
           } by ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-cyan;
               bold = true;
             } user.username
           }
 
           host:    ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = "gray";
               bold = true;
             } networking.fqdnOrHostName
           }
           os:      ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-blue;
               bold = true;
             } "NixOS ${system.nixos.release} (${system.nixos.codeName})"
           }
           version: ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-magenta;
               bold = true;
             } system.nixos.version
           }
           kernel:  ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = "gray";
               bold = true;
             } boot.kernelPackages.kernel.version
           }
           nix:     ${
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-blue;
               bold = true;
             } pkgs.nix.version

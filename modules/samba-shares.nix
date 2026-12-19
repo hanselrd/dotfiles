@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ self, lib, ... }: {
   modules.nixos = self.lib.eachUser (user: {
     samba-share-data = { config, pkgs, ... }: {
       environment.systemPackages = with pkgs; [ cifs-utils ];
@@ -8,8 +8,8 @@
         fsType = "cifs";
         options = [
           "credentials=${self.outPath + "/secrets/smb-data-creds"}"
-          "uid=${builtins.toString config.users.users.${user.username}.uid}"
-          "gid=${builtins.toString config.users.groups.${config.users.users.${user.username}.group}.gid}"
+          "uid=${lib.toString config.users.users.${user.username}.uid}"
+          "gid=${lib.toString config.users.groups.${config.users.users.${user.username}.group}.gid}"
           "x-systemd.automount"
           "noauto"
           "x-systemd.device-timeout=5"

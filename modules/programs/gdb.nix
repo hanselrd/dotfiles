@@ -1,4 +1,4 @@
-{ self, lib, ... }: {
+{ lib, ... }: {
   modules.home.program-gdb = { config, pkgs, ... }: {
     home.packages = with pkgs; [ gdb ];
 
@@ -41,8 +41,7 @@
 
         set prompt ${
           lib.replaceStrings [ "\\033" "m" ] [ "\\001\\033" "m\\002" ] (
-            self.lib.pastelText {
-              inherit pkgs;
+            pkgs.hanselrd.pastelText {
               fgColor = bright-red;
               bold = true;
               escapeStyle = "octal";

@@ -3,15 +3,13 @@ let
   formatOption =
     n: v:
     let
-      v' = if lib.isBool v then (if v then "1" else "0") else builtins.toString v;
+      v' = if lib.isBool v then (if v then "1" else "0") else lib.toString v;
     in
     "${n}=${v'}";
 
   formatMeters = index: meters: {
-    "column_meters_${builtins.toString index}" = lib.concatMap (lib.mapAttrsToList (x: _: x)) meters;
-    "column_meter_modes_${builtins.toString index}" = lib.concatMap (lib.mapAttrsToList (
-      _: y: y
-    )) meters;
+    "column_meters_${lib.toString index}" = lib.concatMap (lib.mapAttrsToList (x: _: x)) meters;
+    "column_meter_modes_${lib.toString index}" = lib.concatMap (lib.mapAttrsToList (_: y: y)) meters;
   };
 
   formatScreen = name: fields: {
