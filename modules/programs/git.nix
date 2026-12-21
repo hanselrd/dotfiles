@@ -12,7 +12,7 @@
           lfs.enable = true;
           settings = {
             user = { inherit (user) name email; };
-            log.date = "format:${self.lib.timeFormat}";
+            log.date = "format-local:${self.lib.timeFormat}";
             commit.verbose = true;
             diff = {
               algorithm = "histogram";
