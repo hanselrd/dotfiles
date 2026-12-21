@@ -1,6 +1,11 @@
 { self, lib, ... }: {
   modules.darwin.host-macbook = {
-    imports = [ ];
+    imports = [
+      self.modules.darwin.integration-home-manager
+      self.modules.darwin.integration-stylix
+
+      self.modules.darwin.common
+    ];
 
     # TODO: source from hardware instead
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-darwin";

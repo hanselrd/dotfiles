@@ -89,9 +89,16 @@ in
               })
             ];
 
-            security.sudo.extraConfig = ''
+            security.sudo.extraConfig = with config.lib.stylix.colors.withHashtag; ''
               Defaults pwfeedback
               Defaults insults
+
+              Defaults passprompt="${
+                pkgs.hanselrd.pastelText {
+                  fgColor = bright-red;
+                  bold = true;
+                } "[sudo]"
+              } password for %p: "
             '';
 
             system.configurationRevision = self.shortRev or "<dirty>";

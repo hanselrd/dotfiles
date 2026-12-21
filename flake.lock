@@ -32,11 +32,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1797842851,
-        "narHash": "sha256-N8C0znNtoAY9Dv/KuBRRGpTw8GS1Nsrt41IcrDZwuic=",
+        "lastModified": 1797860419,
+        "narHash": "sha256-1qlOdG/6ypviUApPOr5e7obyGXjzT1M+jSfwtgr/nRY=",
         "ref": "refs/heads/staging",
-        "rev": "a566ef56d9dd76affb289cac059a5749461b242a",
-        "revCount": 815,
+        "rev": "f3667c9b6fdb255e95f9594323caac9b11d7f477",
+        "revCount": 816,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/amber-lang/amber"
@@ -807,11 +807,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1797813193,
-        "narHash": "sha256-kne+s1P4579q5sP7N1x9M1tZBFwZ7+bi2CEzLRFHdNw=",
+        "lastModified": 1797855336,
+        "narHash": "sha256-2WNVM2EnQoe++ek9OJVTw0KWEf62Foad0C4gHsKlK9U=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "dadd815e9beb606496a877a68f8c5bc8c09c017e",
+        "rev": "6b5fa2d6457e0a0279a6304893034b0072b82e31",
         "type": "github"
       },
       "original": {
