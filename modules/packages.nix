@@ -1,126 +1,40 @@
-{ self, lib, ... }:
-let
-  packages = rec {
-    base =
-      pkgs: with pkgs; [
-        age
-        agenix
-        coreutils
-        cpio
-        curl
-        diffutils
-        dmidecode
-        file
-        findutils
-        gawk
-        glow
-        gnugrep
-        gnumake
-        gnupatch
-        gnused
-        gnutar
-        gzip
-        hexxy
-        jq
-        killall
-        less
-        lm_sensors
-        lsb-release
-        man-db
-        ncdu
-        nix
-        nix-diff
-        objconv
-        pfetch
-        pkg-config
-        procps
-        putter
-        rsync
-        ssh-to-age
-        strace
-        sysstat
-        tree
-        tzdata
-        universal-ctags
-        unzip
-        wget
-        which
-        xxd
-        xz
-        zlib
-        zstd
-      ];
-    standard =
-      pkgs:
-      with pkgs;
-      (base pkgs)
-      ++ [
-        # ventoy
-        (lib.hiPrio stress)
-        android-tools
-        ansible
-        atool
-        cowsay
-        fd
-        ffmpeg
-        figlet
-        flock
-        fortune
-        graphviz
-        httpie
-        hyperfine
-        imagemagick
-        lolcat
-        nmap
-        restic
-        speedtest-cli
-        sshfs
-        stow
-        tlp
-        tokei
-        tshark
-        udisks
-        wireguard-tools
-        yt-dlp
-      ];
-    all =
-      pkgs:
-      with pkgs;
-      (standard pkgs)
-      ++ [
-        arandr
-        bottles
-        brave
-        dbeaver-bin
-        heroic
-        libreoffice-fresh
-        lutris
-        mesa
-        mesa-demos
-        protonup-qt
-        renderdoc
-        vulkan-tools
-        wineWowPackages.stableFull
-        winetricks
-        zoom-us
-      ];
-  };
-in
-{
-  modules = self.lib.eachModule (
-    module:
-    lib.mapAttrs' (
-      name: value:
-      lib.nameValuePair "package-${name}" (
-        { pkgs, ... }:
-        lib.mergeAttrsList [
-          (lib.optionalAttrs (lib.elem module [
-            "nixos"
-            "darwin"
-          ]) { environment.systemPackages = value pkgs; })
-          (lib.optionalAttrs (module == "home") { home.packages = value pkgs; })
-        ]
-      )
-    ) packages
+{ self, lib, ... }: {
+  packages = self.lib.eachSystem (
+    system:
+    let
+      pkgs = self.legacyPackages.${system};
+    in
+    rec {
+      dotfiles = pkgs.buildGoModule {
+        name = "dotfiles";
+        src = self.outPath;
+        vendorHash = "sha256-bXATjPsQE73aO/CRXIdEn0bYTkkZbLFwHWgzwiKQe/I=";
+        subPackages = [ "cmd/..." ];
+        env.CGO_ENABLED = "0";
+        goSum = self.outPath + "/go.sum";
+        ldflags = [
+          "-s"
+          "-w"
+          "-X github.com/hanselrd/dotfiles/internal/build.Version=${
+            self.shortRev or self.dirtyShortRev or "unknown"
+          }"
+        ];
+      };
+
+      dotfiles-with-secrets =
+        if lib.readFile (self.outPath + "/secrets/go.mod") != "" then
+          dotfiles.overrideAttrs {
+            name = "dotfiles-with-secrets";
+            vendorHash = "sha256-1Za1gl6BC86OziYBpEwJnhkko06OtrWmCdG8RhkkkwE=";
+            proxyVendor = true;
+            modRoot = "secrets";
+            goSum = self.outPath + "/secrets/go.sum";
+            postInstall = ''
+              ln -s ${dotfiles}/bin/* $out/bin
+            '';
+          }
+        else
+          dotfiles;
+    }
   );
 }

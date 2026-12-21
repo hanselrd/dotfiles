@@ -1,14 +1,9 @@
-{
-  self,
-  inputs,
-  lib,
-  ...
-}:
+{ self, inputs, ... }:
 let
   inherit (inputs) nixpkgs home-manager nix-darwin;
 in
 {
-  lib = rec {
+  lib = {
     mkNixosConfiguration =
       module:
       nixpkgs.lib.nixosSystem {
@@ -37,13 +32,5 @@ in
           osConfig = null;
         };
       };
-
-    mkApp' = drv: exeName: {
-      type = "app";
-      program = lib.getExe' drv exeName;
-      meta.description = exeName;
-    };
-
-    mkApp = drv: mkApp' drv drv.meta.mainProgram;
   };
 }

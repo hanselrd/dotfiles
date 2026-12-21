@@ -38,8 +38,8 @@ in
     asd-ste100 = mkGitHubPin {
       owner = "danyuchn";
       repo = "asd-ste100-skill";
-      rev = "c2e068569684c6504d759b037529a4d08ae70888"; # github:danyuchn/asd-ste100-skill/master
-      hash = "sha256-aaXwotBrRkEGizQLo53c6UM2LKHxLmb+0COpm56z9cg=";
+      rev = "d0840dcf1696a499e86b80a1f49af674b53f419c"; # github:danyuchn/asd-ste100-skill/master
+      hash = "sha256-CkYeBhuVqRthFpuq2F1SxbCdIyYJYcJNm4eCi0nw69Y=";
     };
 
     cc-skills-golang = mkGitHubPin {
@@ -59,8 +59,8 @@ in
     humanizer = mkGitHubPin {
       owner = "blader";
       repo = "humanizer";
-      rev = "a7d8ee075f06e624024beac0d4485b179a5e16ab"; # github:blader/humanizer/main
-      hash = "sha256-68wIor6AOHc5s49HX4872VFlnTpNkgplGIlDMzSQqjg=";
+      rev = "772ddef05eaca885ea74a24eb3ff56c96a200a3b"; # github:blader/humanizer/main
+      hash = "sha256-LkiE6+WiOdE63mXAQ8EtwQYUcwnTrd+umYNxEWCXtfU=";
     };
 
     jezweb-skills = mkGitHubPin {
@@ -73,8 +73,8 @@ in
     mattpocock-skills = mkGitHubPin {
       owner = "mattpocock";
       repo = "skills";
-      rev = "349eb107553f051004ac8fb48323ba4e0e804193"; # github:mattpocock/skills/main
-      hash = "sha256-AdSZJFKVA7LC1TxjZKWIi0aZ9W40ix2ASPqNGZmC5XM=";
+      rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb"; # github:mattpocock/skills/main
+      hash = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
     };
 
     mini-nvim = mkGitHubPin {

@@ -10,22 +10,24 @@ let
       glabHost ? null,
       glabToken ? null,
     }:
-    args
-    // {
-      inherit
-        username
-        name
-        email
-        ghToken
-        ghEnterpriseToken
-        glabHost
-        glabToken
-        ;
-    };
+    lib.mergeAttrsList [
+      args
+      {
+        inherit
+          username
+          name
+          email
+          ghToken
+          ghEnterpriseToken
+          glabHost
+          glabToken
+          ;
+      }
+    ];
 in
 {
-  lib = rec {
-    users = rec {
+  lib = {
+    users = {
       root = mkUser {
         username = "root";
         name = "root";
@@ -33,7 +35,7 @@ in
       delacruz = mkUser { ghToken = lib.fileContents (self.outPath + "/secrets/gh-token"); };
       hansel-delacruz = mkUser {
         username = "hansel.delacruz";
-        inherit (delacruz)
+        inherit (self.lib.users.delacruz)
           ghToken
           ghEnterpriseToken
           glabHost
@@ -46,8 +48,8 @@ in
         glabToken = lib.fileContents (self.outPath + "/secrets/work-glab-token");
       };
       hansel-delacruz-work = mkUser {
-        inherit (hansel-delacruz) username;
-        inherit (delacruz-work)
+        inherit (self.lib.users.hansel-delacruz) username;
+        inherit (self.lib.users.delacruz-work)
           email
           ghToken
           ghEnterpriseToken
@@ -59,11 +61,9 @@ in
 
     eachUser =
       f:
-      lib.listToAttrs (
-        lib.concatMap (
-          tag: lib.mapAttrsToList (name: value: lib.nameValuePair "${name}-${tag}" value) (f users.${tag})
-        ) (lib.attrNames users)
-      );
+      lib.concatMapAttrs (
+        tag: user: lib.mapAttrs' (name: lib.nameValuePair "${name}-${tag}") (f user)
+      ) self.lib.users;
   };
 
   tests = {

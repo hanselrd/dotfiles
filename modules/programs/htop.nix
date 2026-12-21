@@ -1,15 +1,15 @@
 { lib, ... }:
 let
   formatOption =
-    n: v:
+    name: value:
     let
-      v' = if lib.isBool v then (if v then "1" else "0") else lib.toString v;
+      value' = if lib.isBool value then (if value then "1" else "0") else lib.toString value;
     in
-    "${n}=${v'}";
+    "${name}=${value'}";
 
   formatMeters = index: meters: {
-    "column_meters_${lib.toString index}" = lib.concatMap (lib.mapAttrsToList (x: _: x)) meters;
-    "column_meter_modes_${lib.toString index}" = lib.concatMap (lib.mapAttrsToList (_: y: y)) meters;
+    "column_meters_${lib.toString index}" = lib.concatMap lib.attrNames meters;
+    "column_meter_modes_${lib.toString index}" = lib.concatMap lib.attrValues meters;
   };
 
   formatScreen = name: fields: {
@@ -172,8 +172,8 @@ in
         ])
         (formatScreenSettings "TIME")
       ]
-      |> (lib.concatMap (lib.mapAttrsToList formatOption))
-      |> (lib.concatStringsSep "\n");
+      |> lib.concatMap (lib.mapAttrsToList formatOption)
+      |> lib.concatStringsSep "\n";
 
     # programs.htop = {
     #   enable = true;

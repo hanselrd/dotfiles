@@ -11,11 +11,20 @@ in
   modules = self.lib.eachModule (module: {
     common =
       { config, pkgs, ... }:
+      let
+        nixSourceFiles = lib.mergeAttrsList [
+          (lib.mapAttrs' (
+            name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
+          ) config.nix.registry)
+          (lib.mapAttrs' (
+            name: value: lib.nameValuePair "nix/pin/${name}" { source = value.outPath; }
+          ) self.lib.pins)
+        ];
+      in
       lib.mkMerge [
         {
-          nix.registry = lib.mapAttrs (_: flake: { inherit flake; }) (
-            lib.filterAttrs (_: lib.isType "flake") inputs
-          );
+          nix.registry =
+            inputs |> lib.filterAttrs (_: lib.isType "flake") |> lib.mapAttrs (_: flake: { inherit flake; });
 
           nix.settings = lib.mergeAttrsList [
             {
@@ -24,14 +33,14 @@ in
                 "flakes"
                 "pipe-operators"
               ];
-              store = lib.mkIf (
-                nixRoot != null
-              ) "local?store=${nixRoot}/store&state=${nixRoot}/var/nix&log=${nixRoot}/var/log/nix";
               sandbox = true;
               show-trace = true;
               plugin-files = "${pkgs.nix-plugins}/lib/nix/plugins";
               extra-builtins-file = self.outPath + "/modules/lib/_builtins.nix";
             }
+            (lib.optionalAttrs (nixRoot != null) {
+              store = "local?store=${nixRoot}/store&state=${nixRoot}/var/nix&log=${nixRoot}/var/log/nix";
+            })
             (lib.optionalAttrs (lib.elem module [
               "nixos"
               "darwin"
@@ -66,14 +75,7 @@ in
           ])
           {
             nix.nixPath = [ "/etc/nix/path" ];
-            environment.etc = lib.mergeAttrsList [
-              (lib.mapAttrs' (
-                name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
-              ) config.nix.registry)
-              (lib.mapAttrs' (
-                name: value: lib.nameValuePair "nix/pin/${name}" { source = value.outPath; }
-              ) self.lib.pins)
-            ];
+            environment.etc = nixSourceFiles;
 
             nix.optimise = lib.mergeAttrsList [
               { automatic = true; }
@@ -135,14 +137,7 @@ in
         })
         (lib.optionalAttrs (module == "home") {
           nix.nixPath = [ "${config.xdg.configHome}/nix/path" ];
-          xdg.configFile = lib.mergeAttrsList [
-            (lib.mapAttrs' (
-              name: value: lib.nameValuePair "nix/path/${name}" { source = value.flake; }
-            ) config.nix.registry)
-            (lib.mapAttrs' (
-              name: value: lib.nameValuePair "nix/pin/${name}" { source = value.outPath; }
-            ) self.lib.pins)
-          ];
+          xdg.configFile = nixSourceFiles;
 
           # home.fileActivator = "putter";
 

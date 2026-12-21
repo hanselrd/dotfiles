@@ -1,4 +1,4 @@
-{ ... }: final: _finalScope: {
+{ lib, ... }: final: _finalScope: {
   writePosixShellApplication =
     args@{
       bashOptions ? [
@@ -9,10 +9,12 @@
       ...
     }:
     final.writeShellApplication (
-      args
-      // {
-        inherit bashOptions;
-        extraShellCheckFlags = [ "--shell=sh" ] ++ extraShellCheckFlags;
-      }
+      lib.mergeAttrsList [
+        args
+        {
+          inherit bashOptions;
+          extraShellCheckFlags = [ "--shell=sh" ] ++ extraShellCheckFlags;
+        }
+      ]
     );
 }

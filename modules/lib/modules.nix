@@ -1,12 +1,12 @@
 { self, lib, ... }: {
-  lib = rec {
+  lib = {
     modules = [
       "nixos"
       "darwin"
       "home"
     ];
 
-    eachModule = lib.genAttrs modules;
+    eachModule = lib.genAttrs self.lib.modules;
   };
 
   tests = {

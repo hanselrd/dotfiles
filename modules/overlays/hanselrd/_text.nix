@@ -39,13 +39,9 @@
     }:
     text:
     finalScope.readCommand "pastel-text" { }
-      "${lib.getExe' final.coreutils "cat"} ${final.writeText "pastel-text-file" text} | ${lib.getExe final.pastel} -f paint ${
-        if noNewline then "-n" else ""
-      } \"${fgColor}\" ${
-        if bgColor != null then "--on \"${bgColor}\"" else ""
-      } ${if bold then "--bold" else ""} ${if italic then "--italic" else ""} ${
-        if underline then "--underline" else ""
-      } | ${lib.getExe final.gnused} 's/\\x1b/${
+      "${lib.getExe' final.coreutils "cat"} ${final.writeText "pastel-text-file" text} | ${lib.getExe final.pastel} -f paint ${lib.optionalString noNewline "-n"} \"${fgColor}\" ${
+        lib.optionalString (bgColor != null) "--on \"${bgColor}\""
+      } ${lib.optionalString bold "--bold"} ${lib.optionalString italic "--italic"} ${lib.optionalString underline "--underline"} | ${lib.getExe final.gnused} 's/\\x1b/${
         if escapeStyle == "bash" then
           "\\\\e"
         else if escapeStyle == "octal" then
@@ -74,7 +70,7 @@
         finalScope.readCommand "ansi-text-reset" { }
           "${lib.getExe final.ansi} reset --escape-style=${escapeStyle} > $out";
     in
-    lib.concatMapStringsSep "\n" (x: ansiStyle + x + ansiReset) (lib.splitString "\n" text);
+    text |> lib.splitString "\n" |> lib.concatMapStringsSep "\n" (line: ansiStyle + line + ansiReset);
 
   currentTimeUtcPretty = finalScope.readCommand "current-time-utc-pretty" {
     currentTime = builtins.currentTime;

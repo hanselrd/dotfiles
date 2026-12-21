@@ -1,5 +1,7 @@
 { exec, ... }:
 let
+  lib = import ./_nixpkgs-lib.nix;
+
   shellHelpers = ''
     escape() { printf '%s' "$1" | sed 's/[\\"$]/\\&/g'; }
     fail() {
@@ -57,7 +59,7 @@ let
     json = "toJson";
   };
 
-  run = builtins.mapAttrs (
+  run = lib.mapAttrs (
     _: converter: script: args:
     exec (
       [
@@ -89,33 +91,30 @@ let
         ''
         "sh"
       ]
-      ++ builtins.map builtins.toString args
+      ++ lib.map lib.toString args
     )
   ) converters;
 
-  isAbsolute = p: builtins.isPath p || builtins.isString p && builtins.substring 0 1 p == "/";
+  isAbsolute = path: lib.isPath path || lib.isString path && lib.hasPrefix "/" path;
 
   checkSecretArgs =
     name: identity: secret:
-    (isAbsolute identity || builtins.throw "${name}: identity must be an absolute path")
-    && (
-      builtins.isPath secret
-      || builtins.throw "${name}: give the secret as a Nix path, not a string, to keep evaluation pure"
-    );
+    lib.assertMsg (isAbsolute identity) "${name}: identity must be an absolute path"
+    && lib.assertMsg (lib.isPath secret) "${name}: give the secret as a Nix path, not a string, to keep evaluation pure";
 in
 {
   getRandomString =
     length:
-    assert
-      builtins.isInt length && length > 0
-      || builtins.throw "getRandomString: length must be a positive integer";
+    assert lib.assertMsg (
+      lib.isInt length && length > 0
+    ) "getRandomString: length must be a positive integer";
     run.string ''
       LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c "$1"
     '' [ length ];
 
   getDevicePartition =
     file:
-    assert isAbsolute file || builtins.throw "getDevicePartition: file must be an absolute path";
+    assert lib.assertMsg (isAbsolute file) "getDevicePartition: file must be an absolute path";
     run.string ''
       require findmnt
       findmnt -nvo source -T "$1"
@@ -123,7 +122,7 @@ in
 
   getDevice =
     file:
-    assert isAbsolute file || builtins.throw "getDevice: file must be an absolute path";
+    assert lib.assertMsg (isAbsolute file) "getDevice: file must be an absolute path";
     run.string ''
       require findmnt lsblk
       partition=$(findmnt -nvo source -T "$1")

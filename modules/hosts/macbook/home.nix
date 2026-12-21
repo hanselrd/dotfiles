@@ -3,7 +3,7 @@
     imports = [
       self.modules.home.common
       self.modules.home.locale-en-us-utf-8
-      self.modules.home.package-base
+      self.modules.home.package-set-base
       self.modules.home.time-zone-america-new-york
       self.modules.home.user-delacruz
     ];

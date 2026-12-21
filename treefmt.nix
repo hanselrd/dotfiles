@@ -1,4 +1,11 @@
-{ lib, pkgs, ... }: {
+{ lib, pkgs, ... }:
+let
+  rootAndSubdir = file: [
+    file
+    "*/${file}"
+  ];
+in
+{
   projectRootFile = "flake.nix";
 
   settings.walk = "filesystem";
@@ -52,17 +59,11 @@
       ''
       "--"
     ];
-    includes =
-      lib.concatMap
-        (f: [
-          f
-          "*/${f}"
-        ])
-        [
-          "dune"
-          "dune-project"
-          "dune-workspace"
-        ];
+    includes = lib.concatMap rootAndSubdir [
+      "dune"
+      "dune-project"
+      "dune-workspace"
+    ];
   };
 
   programs.ocamlformat.enable = true;
@@ -138,10 +139,7 @@
   settings.formatter.golines.includes = [ "*.go" ];
 
   programs.dockerfmt.enable = true;
-  settings.formatter.dockerfmt.includes = lib.concatMap (f: [
-    f
-    "*/${f}"
-  ]) [ "Dockerfile" ];
+  settings.formatter.dockerfmt.includes = rootAndSubdir "Dockerfile";
   settings.formatter.dockerfmt.options = [
     "-i"
     "2"

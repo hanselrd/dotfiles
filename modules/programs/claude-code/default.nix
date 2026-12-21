@@ -30,12 +30,9 @@ in
         (lib.genAttrs [ "design-assets" "frontend" "web-design" "writing" ] (
           name: jezweb-skills.outPath + "/plugins/${name}"
         ))
-        {
-          andrej-karpathy-skills = self.lib.pins.andrej-karpathy-skills.outPath;
-          cc-skills-golang = self.lib.pins.cc-skills-golang.outPath;
-          mattpocock-skills = self.lib.pins.mattpocock-skills.outPath;
-          superpowers = self.lib.pins.superpowers.outPath;
-        }
+        (lib.genAttrs [ "andrej-karpathy-skills" "cc-skills-golang" "mattpocock-skills" "superpowers" ] (
+          name: self.lib.pins.${name}.outPath
+        ))
       ];
       skills = lib.mergeAttrsList [
         (lib.genAttrs [ "debrief" ] (name: ./skills/${name}))
@@ -53,14 +50,12 @@ in
           "theme-factory"
           "xlsx"
         ] (name: anthropic-skills.outPath + "/skills/${name}"))
-        {
-          asd-ste100 = self.lib.pins.asd-ste100.outPath;
-          humanizer = self.lib.pins.humanizer.outPath;
-        }
+        (lib.genAttrs [ "asd-ste100" "humanizer" ] (name: self.lib.pins.${name}.outPath))
       ];
-      lspServers = lib.mapAttrs (_: s: lib.removeAttrs s [ "filetypes" ]) (
-        lib.filterAttrs (_: s: s ? extensionToLanguage) self.lib.lspServers
-      );
+      lspServers =
+        self.lib.lspServers
+        |> lib.filterAttrs (_: lspServer: lspServer ? extensionToLanguage)
+        |> lib.mapAttrs (_: lspServer: lib.removeAttrs lspServer [ "filetypes" ]);
       settings = {
         env = {
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";

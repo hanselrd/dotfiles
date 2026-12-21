@@ -9,7 +9,7 @@ in
   overlays.hanselrd = final: _prev: {
     hanselrd = lib.makeScope final.newScope (
       finalScope:
-      lib.mergeAttrsList (lib.map (part: import part { inherit self lib; } final finalScope) parts)
+      parts |> lib.map (part: import part { inherit self lib; } final finalScope) |> lib.mergeAttrsList
     );
   };
 }

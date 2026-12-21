@@ -15,8 +15,8 @@ in
         (lib.optional (module == "darwin") home-manager.darwinModules.home-manager)
       ];
 
-      config = lib.mergeAttrsList [
-        (lib.optionalAttrs
+      config =
+        lib.optionalAttrs
           (lib.elem module [
             "nixos"
             "darwin"
@@ -27,9 +27,7 @@ in
               useGlobalPkgs = true;
               useUserPackages = false;
             };
-          }
-        )
-      ];
+          };
     };
   });
 }
