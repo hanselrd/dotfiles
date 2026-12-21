@@ -109,7 +109,7 @@ func supportedConfigsExpr() string {
 			kind.nixpkgsSystemAttr,
 		)
 	})
-	return "let flake = builtins.getFlake (toString ./.); " +
+	return "let flake = builtins.getFlake (builtins.toString ./.); " +
 		"supported = configurations: system: builtins.filter " +
 		"(name: system (builtins.getAttr name configurations) == builtins.currentSystem) " +
 		"(builtins.attrNames configurations); " +
