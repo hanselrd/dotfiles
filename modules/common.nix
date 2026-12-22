@@ -98,7 +98,12 @@ in
                   fgColor = bright-red;
                   bold = true;
                 } "[sudo]"
-              } password for %p: "
+              } password for ${
+                pkgs.hanselrd.pastelText {
+                  fgColor = bright-cyan;
+                  bold = true;
+                } "%p"
+              }: "
             '';
 
             system.configurationRevision = self.shortRev or "<dirty>";

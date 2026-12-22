@@ -31,8 +31,8 @@ in
     anthropic-skills = mkGitHubPin {
       owner = "anthropics";
       repo = "skills";
-      rev = "c82f95bc9d46711013adb11f692bcd915f559ce0"; # github:anthropics/skills/main
-      hash = "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=";
+      rev = "719bc4d770751e89b8937629f83a2f87bcdef070"; # github:anthropics/skills/main
+      hash = "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=";
     };
 
     asd-ste100 = mkGitHubPin {
